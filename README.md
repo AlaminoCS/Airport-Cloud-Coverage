@@ -1,0 +1,41 @@
+# Airport Cloud Coverage
+
+Plataforma de simulação de nuvens de cinza vulcânica sobre um grid geográfico com aeroportos. O backend é dono da simulação; a UI consome a API.
+
+## Monorepo
+
+| Pacote | Caminho | Papel |
+|--------|---------|--------|
+| `@airport-cloud-coverage/api` | `apps/api` | Node / Express (Hexagonal) |
+| `@airport-cloud-coverage/web` | `apps/web` | React / Vite / Tailwind (MVVM) |
+
+Requisitos: **Node.js ≥ 22**.
+
+## Como rodar (scaffold)
+
+```bash
+npm install
+```
+
+Os apps ainda são placeholders (T-01). Em seguida:
+
+- **T-02** — API Express + TypeScript + `GET /health`
+- **T-03** — Vite + React + Tailwind (shell “Em construção”)
+
+Quando os apps estiverem prontos:
+
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+## Qualidade
+
+Ver `docs/QUALITY_GATE.md` e `specs/constitution.md`. O CI (GitHub Actions) agrega lint, typecheck, testes, SonarCloud e política de performance no job **Quality Gate**.
+
+## Specs
+
+- `specs/constitution.md` — regras inegociáveis
+- `specs/spec.md` — requisitos do desafio
+- `specs/plan.md` — arquitetura e contratos
+- `specs/tasks.md` — ordem de entrega (loop)
