@@ -1,0 +1,268 @@
+# Quality Gate ? alinhado a specs/constitution.md + plan.md
+# Checks obrigat?rios na main (Ruleset): job "Quality Gate"
+name: CI Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  detect:
+    name: Detect workspace
+    runs-on: ubuntu-latest
+    outputs:
+      has_apps: ${{ steps.flags.outputs.has_apps }}
+      has_e2e: ${{ steps.flags.outputs.has_e2e }}
+      enforce_coverage: ${{ steps.flags.outputs.enforce_coverage }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: flags
+        shell: bash
+        run: |
+          if [ -f apps/api/package.json ] || [ -f apps/web/package.json ]; then
+            echo "has_apps=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_apps=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f package.json ] && grep -q '"test:e2e"' package.json 2>/dev/null; then
+            echo "has_e2e=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_e2e=false" >> "$GITHUB_OUTPUT"
+          fi
+          # Enforce 90% only when marker from T-44 exists (or env always after scaffolding)
+          if [ -f .github/coverage-enforce ]; then
+            echo "enforce_coverage=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enforce_coverage=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  lint:
+    name: Lint
+    needs: detect
+    if: needs.detect.outputs.has_apps == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  typecheck:
+    name: Typecheck
+    needs: detect
+    if: needs.detect.outputs.has_apps == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  unit-coverage:
+    name: Unit + Coverage
+    needs: detect
+    if: needs.detect.outputs.has_apps == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Unit tests with coverage
+        run: npm run test:coverage
+      - name: Enforce coverage ? 90%
+        if: needs.detect.outputs.enforce_coverage == 'true'
+        shell: bash
+        run: |
+          echo "Coverage threshold ? 90% is enforced (constitution / T-44)."
+          # Prefer package scripts / vitest thresholds already failing the previous step.
+          # Extra guard: fail if coverage-summary exists and lines.pct < 90
+          SUMMARY=""
+          for f in coverage/coverage-summary.json apps/api/coverage/coverage-summary.json apps/web/coverage/coverage-summary.json; do
+            if [ -f "$f" ]; then SUMMARY="$f"; break; fi
+          done
+          if [ -n "$SUMMARY" ]; then
+            node -e "
+              const s=require('./$SUMMARY');
+              const pct=s.total?.lines?.pct ?? s.total?.statements?.pct;
+              if (typeof pct !== 'number') { console.error('Could not read coverage pct'); process.exit(1); }
+              console.log('Lines/statements coverage:', pct);
+              if (pct < 90) { console.error('Coverage below 90%'); process.exit(1); }
+            "
+          else
+            echo "No coverage-summary.json found; relying on vitest thresholds from test:coverage."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: |
+            coverage/**
+            apps/*/coverage/**
+          if-no-files-found: ignore
+
+  e2e:
+    name: E2E Playwright
+    needs: detect
+    if: needs.detect.outputs.has_apps == 'true' && needs.detect.outputs.has_e2e == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/**
+            test-results/**
+          if-no-files-found: ignore
+
+  sonarcloud:
+    name: SonarCloud
+    needs: [detect, unit-coverage]
+    if: |
+      always() &&
+      needs.detect.outputs.has_apps == 'true' &&
+      needs.unit-coverage.result == 'success' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+        continue-on-error: true
+      - name: SonarCloud Scan
+        if: ${{ env.SONAR_TOKEN != '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: SonarSource/sonarcloud-github-action@v3
+        with:
+          args: >
+            -Dsonar.projectKey=AlaminoCS_Airport-Cloud-Coverage
+            -Dsonar.organization=alaminocs
+      - name: Require SONAR_TOKEN when apps exist
+        if: ${{ env.SONAR_TOKEN == '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::SONAR_TOKEN secret is missing. Add it under Settings ? Secrets (constitution: SonarCloud gate)."
+            echo "See docs/QUALITY_GATE.md"
+            exit 1
+          fi
+
+  performance-policy:
+    name: Performance policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Document MCP performance gate
+        shell: bash
+        run: |
+          echo "Performance (RF-09 / RN-11) is enforced via Chrome DevTools MCP on browser:feature / perf tasks."
+          echo "CI does not replace DevTools MCP traces; agent reports live in docs/perf/."
+          if [ -d docs/perf ]; then
+            echo "docs/perf present:"
+            ls -la docs/perf || true
+          else
+            echo "docs/perf will be created by T-46+."
+          fi
+
+  quality-gate:
+    name: Quality Gate
+    needs:
+      - detect
+      - lint
+      - typecheck
+      - unit-coverage
+      - e2e
+      - sonarcloud
+      - performance-policy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aggregate constitution gates
+        shell: bash
+        env:
+          HAS_APPS: ${{ needs.detect.outputs.has_apps }}
+          HAS_E2E: ${{ needs.detect.outputs.has_e2e }}
+          DETECT: ${{ needs.detect.result }}
+          LINT: ${{ needs.lint.result }}
+          TYPECHECK: ${{ needs.typecheck.result }}
+          UNIT: ${{ needs.unit-coverage.result }}
+          E2E: ${{ needs.e2e.result }}
+          SONAR: ${{ needs.sonarcloud.result }}
+          PERF: ${{ needs.performance-policy.result }}
+        run: |
+          set -euo pipefail
+          echo "=== Airport Cloud Coverage ? Quality Gate ==="
+          echo "has_apps=$HAS_APPS has_e2e=$HAS_E2E"
+          echo "detect=$DETECT lint=$LINT typecheck=$TYPECHECK unit=$UNIT e2e=$E2E sonar=$SONAR perf=$PERF"
+          fail=0
+          require_ok() {
+            local name="$1" result="$2"
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "::error::Gate failed: $name ? $result"
+              fail=1
+            else
+              echo "OK: $name ? $result"
+            fi
+          }
+          require_ok detect "$DETECT"
+          require_ok performance-policy "$PERF"
+          if [ "$HAS_APPS" = "true" ]; then
+            require_ok lint "$LINT"
+            require_ok typecheck "$TYPECHECK"
+            require_ok unit-coverage "$UNIT"
+            require_ok sonarcloud "$SONAR"
+            if [ "$HAS_E2E" = "true" ]; then
+              require_ok e2e "$E2E"
+            else
+              echo "E2E deferred until test:e2e script exists (T-40+)."
+            fi
+          else
+            echo "Scaffold phase: apps/* still missing. Lint/typecheck/unit/sonar/e2e activate after monorepo apps exist."
+            echo "Ruleset already requires this Quality Gate job on PRs to main."
+          fi
+          if [ "$fail" -ne 0 ]; then
+            echo "Quality Gate FAILED (constitution: lint, typecheck, unit?90%, e2e, SonarCloud, perf policy)."
+            exit 1
+          fi
+          echo "Quality Gate PASSED."
