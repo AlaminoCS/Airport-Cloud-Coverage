@@ -1,0 +1,21 @@
+{
+  "name": "airport-cloud-coverage",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Simulação de cobertura de nuvens vulcânicas sobre aeroportos",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @airport-cloud-coverage/api",
+    "dev:web": "npm run dev -w @airport-cloud-coverage/web",
+    "build": "npm run build -w @airport-cloud-coverage/api && npm run build -w @airport-cloud-coverage/web",
+    "lint": "npm run lint -w @airport-cloud-coverage/api && npm run lint -w @airport-cloud-coverage/web",
+    "typecheck": "npm run typecheck -w @airport-cloud-coverage/api && npm run typecheck -w @airport-cloud-coverage/web",
+    "test": "npm run test -w @airport-cloud-coverage/api && npm run test -w @airport-cloud-coverage/web",
+    "test:coverage": "npm run test:coverage -w @airport-cloud-coverage/api && npm run test:coverage -w @airport-cloud-coverage/web"
+  }
+}
