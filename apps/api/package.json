@@ -5,12 +5,21 @@
   "description": "API da simulação vulcânica (Hexagonal / Clean Architecture)",
   "type": "module",
   "scripts": {
-    "dev": "node -e \"console.log('API scaffold — Express sobe em T-02')\"",
-    "build": "node -e \"console.log('API build — disponível após T-02')\"",
-    "start": "node -e \"console.log('API start — disponível após T-02')\"",
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
     "lint": "node -e \"console.log('lint stub — ESLint em T-04')\"",
-    "typecheck": "node -e \"console.log('typecheck stub — tsc em T-05')\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node -e \"console.log('test stub — Vitest em T-06')\"",
     "test:coverage": "node -e \"console.log('test:coverage stub — Vitest cobertura em T-06')\""
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }

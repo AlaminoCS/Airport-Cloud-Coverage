@@ -17,15 +17,20 @@ Requisitos: **Node.js ≥ 22**.
 npm install
 ```
 
-Os apps ainda são placeholders (T-01). Em seguida:
-
-- **T-02** — API Express + TypeScript + `GET /health`
-- **T-03** — Vite + React + Tailwind (shell “Em construção”)
-
-Quando os apps estiverem prontos:
+### API (`apps/api`)
 
 ```bash
 npm run dev:api
+# GET http://localhost:3000/health → { "status": "ok" }
+```
+
+Camadas hexagonais (ainda vazias): `domain/`, `application/`, `adapters/http/`, `adapters/persistence/`.
+
+### Web (`apps/web`)
+
+Placeholder até T-03 (Vite + React + Tailwind).
+
+```bash
 npm run dev:web
 ```
 
