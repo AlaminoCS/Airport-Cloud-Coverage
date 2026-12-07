@@ -28,11 +28,12 @@ Camadas hexagonais (ainda vazias): `domain/`, `application/`, `adapters/http/`, 
 
 ### Web (`apps/web`)
 
-Placeholder até T-03 (Vite + React + Tailwind).
-
 ```bash
 npm run dev:web
+# http://localhost:5173 — shell “Airport Cloud Coverage / Em construção”
 ```
+
+Camadas MVVM (inicialmente vazias além da View): `views/`, `viewmodels/`, `infrastructure/api/`, `ui/assets/`.
 
 ## Qualidade
 
