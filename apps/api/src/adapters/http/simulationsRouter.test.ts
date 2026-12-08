@@ -105,3 +105,30 @@ describe('POST /api/v1/simulations/:id/advance (RF-05)', () => {
     expect(blocked.headers['content-type']).toMatch(/application\/problem\+json/);
   });
 });
+
+describe('POST /api/v1/simulations/:id/rewind (RN-01)', () => {
+  const app = createApp();
+
+  it('advance then rewind restores previous day', async () => {
+    const created = await request(app)
+      .post('/api/v1/simulations')
+      .send({ sideLength: 20, activeDays: 5 });
+    const id = created.body.id as string;
+    const day1 = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    const day2 = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(day2.body.ashCells.length).toBeGreaterThan(0);
+    const back = await request(app).post(`/api/v1/simulations/${id}/rewind`);
+    expect(back.status).toBe(200);
+    expect(back.body.currentDay).toBe(1);
+    expect(back.body.ashCells).toEqual(day1.body.ashCells);
+    expect(back.body.alerts).toEqual(day1.body.alerts);
+  });
+
+  it('returns 409 on day 0', async () => {
+    const created = await request(app).post('/api/v1/simulations').send({ sideLength: 20 });
+    const response = await request(app).post(
+      `/api/v1/simulations/${created.body.id}/rewind`,
+    );
+    expect(response.status).toBe(409);
+  });
+});
