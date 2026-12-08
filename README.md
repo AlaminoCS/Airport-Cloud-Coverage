@@ -48,6 +48,19 @@ Ver `docs/QUALITY_GATE.md` e `specs/constitution.md`. O CI (GitHub Actions) agre
 
 Loop de entrega: executar as tarefas de `specs/tasks.md` em ordem até **T-45**, uma PR por tarefa, sem pausar entre elas (regra `.cursor/rules/task-loop.mdc`).
 
+## Performance (Chrome DevTools MCP)
+
+Orçamentos agressivos em `specs/plan.md`. Medição oficial com **Chrome DevTools MCP** (não “no olho”).
+
+1. Configurar MCP: `.cursor/mcp.json` (servidor `chrome-devtools`).
+2. Runbook: `docs/perf/RUNBOOK.md`.
+3. Template de relatório: `docs/perf/TEMPLATE.md` → `docs/perf/<ID>.md`.
+4. Pré-check local (não substitui o MCP):
+
+```bash
+npm run perf:ready
+```
+
 ## Specs
 
 - `specs/constitution.md` — regras inegociáveis

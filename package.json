@@ -17,6 +17,7 @@
     "typecheck": "npm run typecheck -w @airport-cloud-coverage/api && npm run typecheck -w @airport-cloud-coverage/web",
     "test": "npm run test -w @airport-cloud-coverage/api && npm run test -w @airport-cloud-coverage/web",
     "test:coverage": "npm run test:coverage -w @airport-cloud-coverage/api && npm run test:coverage -w @airport-cloud-coverage/web",
+    "perf:ready": "npm run build -w @airport-cloud-coverage/api && npm run build -w @airport-cloud-coverage/web",
     "prepare": "husky"
   },
   "devDependencies": {
