@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SimulationDto } from '../infrastructure/api';
 import {
   advanceSimulation,
+  restartSimulation,
   rewindSimulation,
 } from './simulationControlsViewModel';
 
@@ -47,5 +48,15 @@ describe('simulationControlsViewModel', () => {
     expect(advance).toHaveBeenCalledWith('s1');
     expect(next.simulation.currentDay).toBe(1);
     expect(next.error).toBeNull();
+  });
+
+  it('restarts via API', async () => {
+    const restart = vi.fn().mockResolvedValue(undefined);
+    const result = await restartSimulation(
+      { simulation: sim(), loading: false, error: null },
+      restart,
+    );
+    expect(restart).toHaveBeenCalledWith('s1');
+    expect(result.ok).toBe(true);
   });
 });

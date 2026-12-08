@@ -7,6 +7,7 @@ type SimulationViewProps = {
   error?: string | null;
   onAdvance?: () => void;
   onRewind?: () => void;
+  onRestart?: () => void;
 };
 
 export function SimulationView({
@@ -15,6 +16,7 @@ export function SimulationView({
   error = null,
   onAdvance,
   onRewind,
+  onRestart,
 }: SimulationViewProps) {
   return (
     <main className="flex min-h-screen flex-col items-center gap-4 bg-slate-950 px-4 py-8 text-slate-100">
@@ -28,7 +30,7 @@ export function SimulationView({
         </p>
       </header>
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap justify-center gap-3">
         <button
           type="button"
           onClick={onRewind}
@@ -44,6 +46,14 @@ export function SimulationView({
           className="rounded bg-emerald-600 px-4 py-2 disabled:opacity-40"
         >
           Avançar dia
+        </button>
+        <button
+          type="button"
+          onClick={onRestart}
+          disabled={loading || !simulation.controls.canRestart}
+          className="rounded border border-slate-500 px-4 py-2 disabled:opacity-40"
+        >
+          Reiniciar
         </button>
       </div>
       {error ? (

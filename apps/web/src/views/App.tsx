@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { SimulationDto } from '../infrastructure/api';
 import {
   advanceSimulation,
+  restartSimulation,
   rewindSimulation,
 } from '../viewmodels/simulationControlsViewModel';
 import {
@@ -53,6 +54,23 @@ export function App() {
     setSimLoading(false);
   }
 
+  async function handleRestart() {
+    if (!welcome.simulation) return;
+    setSimLoading(true);
+    const result = await restartSimulation({
+      simulation: welcome.simulation,
+      loading: true,
+      error: null,
+    });
+    setSimLoading(false);
+    if (!result.ok) {
+      setSimError(result.error);
+      return;
+    }
+    setSimError(null);
+    setWelcome(createWelcomeState());
+  }
+
   if (welcome.simulation) {
     return (
       <SimulationView
@@ -64,6 +82,9 @@ export function App() {
         }}
         onRewind={() => {
           void handleRewind();
+        }}
+        onRestart={() => {
+          void handleRestart();
         }}
       />
     );
