@@ -1,5 +1,6 @@
 import type { SimulationDto } from '../infrastructure/api';
 import { gridAssets } from '../ui/assets';
+import { resolveCellVisual } from './gridCellVisual';
 
 type GridMapViewProps = {
   simulation: SimulationDto;
@@ -11,6 +12,7 @@ function cellKey(row: number, col: number): string {
 
 /**
  * CSS-grid map for moderate N (≤ ~60). Larger N should switch to canvas later.
+ * Ash comes exclusively from `simulation.ashCells` (no local expansion).
  */
 export function GridMapView({ simulation }: GridMapViewProps) {
   const { sideLength, volcano, airports, ashCells } = simulation;
@@ -27,7 +29,7 @@ export function GridMapView({ simulation }: GridMapViewProps) {
       <p className="text-amber-300">
         Mapa {sideLength}x{sideLength} — renderização otimizada (canvas) virá
         nos checkpoints de performance. Entidades: vulcão ({volcano.row},
-        {volcano.col}), {airports.length} aeroportos.
+        {volcano.col}), {airports.length} aeroportos, cinzas: {ashCells.length}.
       </p>
     );
   }
@@ -36,36 +38,29 @@ export function GridMapView({ simulation }: GridMapViewProps) {
   for (let row = 0; row < sideLength; row += 1) {
     for (let col = 0; col < sideLength; col += 1) {
       const key = cellKey(row, col);
-      const isVolcano = key === volcanoKey;
-      const airportName = airportByCell.get(key);
-      const hasAsh = ashSet.has(key);
-      let overlay = gridAssets.grass;
-      let label = `grama ${row},${col}`;
-      if (isVolcano) {
-        overlay = gridAssets.volcano;
-        label = `vulcão ${row},${col}`;
-      } else if (airportName) {
-        overlay = gridAssets.airport;
-        label = airportName;
-      } else if (hasAsh) {
-        overlay = gridAssets.cloud;
-        label = `cinza ${row},${col}`;
-      }
+      const visual = resolveCellVisual({
+        row,
+        col,
+        isVolcano: key === volcanoKey,
+        airportName: airportByCell.get(key),
+        hasAsh: ashSet.has(key),
+      });
       cells.push(
         <div
           key={key}
-          title={label}
-          aria-label={label}
+          title={visual.label}
+          aria-label={visual.label}
+          data-kind={visual.kind}
           className="relative overflow-hidden bg-emerald-950"
           style={{ width: cellPx, height: cellPx }}
         >
           <img
-            src={overlay}
+            src={visual.base}
             alt=""
             className="h-full w-full object-cover"
             draggable={false}
           />
-          {hasAsh && (isVolcano || airportName) ? (
+          {visual.ashOverlay ? (
             <img
               src={gridAssets.cloud}
               alt=""
