@@ -41,3 +41,23 @@ describe('POST /api/v1/simulations (RF-01, RN-04)', () => {
     expect(response.body.status).toBe(400);
   });
 });
+
+describe('GET /api/v1/simulations/:id (T-25)', () => {
+  const app = createApp();
+
+  it('returns day0 state after create', async () => {
+    const created = await request(app).post('/api/v1/simulations').send({ sideLength: 20 });
+    const response = await request(app).get(`/api/v1/simulations/${created.body.id}`);
+    expect(response.status).toBe(200);
+    expect(response.body.id).toBe(created.body.id);
+    expect(response.body.currentDay).toBe(0);
+    expect(response.body.status).toBe('day0');
+  });
+
+  it('returns 404 problem+json for unknown id', async () => {
+    const response = await request(app).get('/api/v1/simulations/missing-id');
+    expect(response.status).toBe(404);
+    expect(response.headers['content-type']).toMatch(/application\/problem\+json/);
+    expect(response.body.title).toBe('Não encontrado');
+  });
+});

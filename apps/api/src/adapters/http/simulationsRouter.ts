@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import type { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
+import type { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
+import { SimulationNotFoundError } from '../../application/ports/simulationStore.js';
 import { toSimulationView } from '../../application/simulationView.js';
 import { SideLengthError } from '../../domain/sideLength.js';
 import { HttpProblemError } from './problemDetails.js';
 
 export type SimulationsRouterDeps = {
   createSimulation: CreateSimulationUseCase;
+  getSimulation: GetSimulationUseCase;
 };
 
 export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
@@ -31,6 +34,24 @@ export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
                 message: err.message,
               },
             ],
+          }),
+        );
+        return;
+      }
+      next(err);
+    }
+  });
+
+  router.get('/:id', (req, res, next) => {
+    try {
+      const simulation = deps.getSimulation.execute(req.params.id);
+      res.status(200).json(toSimulationView(simulation));
+    } catch (err) {
+      if (err instanceof SimulationNotFoundError) {
+        next(
+          new HttpProblemError({
+            status: 404,
+            detail: err.message,
           }),
         );
         return;
