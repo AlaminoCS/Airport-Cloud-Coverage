@@ -46,7 +46,9 @@ export async function submitWelcome(
 
   const sideLength = Number(state.sideLengthInput.trim());
   try {
-    const simulation = await create(sideLength);
+    const e2eSeed =
+      import.meta.env.VITE_E2E === 'true' ? { activeDays: 5 } : undefined;
+    const simulation = await create(sideLength, e2eSeed);
     return {
       ...state,
       loading: false,
