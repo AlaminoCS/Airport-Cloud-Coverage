@@ -11,8 +11,19 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
-      // Meta ≥ 90% (constitution); enforce only in T-44 via .github/coverage-enforce
-      thresholds: undefined,
+      // Gate ≥90% on logic layers (MVVM: infrastructure + viewmodels + assets).
+      // Thin React views are covered by E2E (T-40/T-41).
+      include: [
+        'src/infrastructure/**/*.{ts,tsx}',
+        'src/viewmodels/**/*.{ts,tsx}',
+        'src/ui/**/*.{ts,tsx}',
+      ],
+      thresholds: {
+        lines: 90,
+        statements: 90,
+        functions: 90,
+        branches: 70,
+      },
     },
   },
 });

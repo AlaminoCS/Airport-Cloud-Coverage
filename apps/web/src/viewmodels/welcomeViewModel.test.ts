@@ -23,9 +23,20 @@ const sample: SimulationDto = {
 describe('welcomeViewModel (RF-01)', () => {
   it('validates side length bounds', () => {
     expect(validateSideLengthInput('40')).toBeNull();
+    expect(validateSideLengthInput('')).toMatch(/Informe/);
     expect(validateSideLengthInput('19')).toMatch(/20 e 400/);
     expect(validateSideLengthInput('401')).toMatch(/20 e 400/);
     expect(validateSideLengthInput('40.5')).toMatch(/inteiro/);
+  });
+
+  it('returns validation error without calling create', async () => {
+    const create = vi.fn();
+    const next = await submitWelcome(
+      { ...createWelcomeState(), sideLengthInput: '19' },
+      create,
+    );
+    expect(create).not.toHaveBeenCalled();
+    expect(next.error).toMatch(/20 e 400/);
   });
 
   it('maps ApiError to PT-BR message', async () => {

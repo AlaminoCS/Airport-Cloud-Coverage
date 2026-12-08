@@ -1,0 +1,2 @@
+# Marker for CI (T-44): enforce unit coverage ≥ 90%.
+# Presence of this file flips detect.enforce_coverage=true in ci.yml.
