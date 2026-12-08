@@ -1,6 +1,7 @@
 import type { SimulationDto } from '../infrastructure/api';
 import { AlertsPanel } from './AlertsPanel';
 import { GridMapView } from './GridMapView';
+import { MessagesPanel } from './MessagesPanel';
 
 type SimulationViewProps = {
   simulation: SimulationDto;
@@ -64,6 +65,7 @@ export function SimulationView({
       ) : null}
       {loading ? <p className="text-sm text-slate-400">Atualizando…</p> : null}
 
+      <MessagesPanel simulation={simulation} />
       <AlertsPanel simulation={simulation} />
       <GridMapView simulation={simulation} />
       <ul className="mt-2 max-w-xl text-sm text-slate-400">
