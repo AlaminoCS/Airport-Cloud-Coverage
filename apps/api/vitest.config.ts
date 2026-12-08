@@ -8,8 +8,12 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
-      // Meta ≥ 90% (constitution); enforce only in T-44 via .github/coverage-enforce
-      thresholds: undefined,
+      thresholds: {
+        lines: 90,
+        statements: 90,
+        functions: 90,
+        branches: 85,
+      },
     },
   },
 });
