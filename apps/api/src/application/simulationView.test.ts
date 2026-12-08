@@ -49,7 +49,7 @@ describe('toSimulationView (RF-08, RN-09)', () => {
   });
 
   it('post-end alerts use outcome without daysUntil', () => {
-    const view = toSimulationView(makeSim(4, 2)); // activityEnded
+    const view = toSimulationView(makeSim(3, 2)); // activityEnded = activeDays + 1
     expect(view.status).toBe('activityEnded');
     for (const alert of view.alerts) {
       expect(alert).toHaveProperty('outcome');
