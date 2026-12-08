@@ -33,7 +33,9 @@ npm run dev:web
 # http://localhost:5173 — shell “Airport Cloud Coverage / Em construção”
 ```
 
-Camadas MVVM (inicialmente vazias além da View): `views/`, `viewmodels/`, `infrastructure/api/`, `ui/assets/`.
+Em desenvolvimento, o Vite faz **proxy** de `/api` → `http://localhost:3000`. Opcionalmente use `VITE_API_BASE_URL` (ex.: vazio/`''` para relative `/api`, ou `http://localhost:3000` direto). A API libera CORS para `http://localhost:5173` (override via `WEB_ORIGIN`).
+
+Camadas MVVM: `views/`, `viewmodels/`, `infrastructure/api/`, `ui/assets/`.
 
 ## Qualidade
 
