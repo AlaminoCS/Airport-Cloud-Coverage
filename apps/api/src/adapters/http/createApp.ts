@@ -28,7 +28,10 @@ export function createApp(deps: CreateAppDeps = {}) {
   const app = express();
   app.use(
     cors({
-      origin: process.env.WEB_ORIGIN?.split(',') ?? [DEFAULT_WEB_ORIGIN],
+      origin: process.env.WEB_ORIGIN?.split(',') ?? [
+        DEFAULT_WEB_ORIGIN,
+        'http://127.0.0.1:5173',
+      ],
     }),
   );
   app.use(express.json());

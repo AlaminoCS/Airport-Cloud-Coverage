@@ -37,10 +37,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+export type CreateSimulationClientOptions = {
+  /** E2E/test only — never sent unless VITE_E2E=true */
+  activeDays?: number;
+};
+
 export const simulationApi = {
-  create(sideLength?: number): Promise<SimulationDto> {
-    const body =
-      sideLength === undefined ? {} : { sideLength };
+  create(
+    sideLength?: number,
+    options: CreateSimulationClientOptions = {},
+  ): Promise<SimulationDto> {
+    const body: Record<string, number> = {};
+    if (sideLength !== undefined) body.sideLength = sideLength;
+    if (import.meta.env.VITE_E2E === 'true' && options.activeDays !== undefined) {
+      body.activeDays = options.activeDays;
+    }
     return request<SimulationDto>('/api/v1/simulations', {
       method: 'POST',
       body: JSON.stringify(body),
