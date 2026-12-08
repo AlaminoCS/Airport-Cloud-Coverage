@@ -1,6 +1,12 @@
-# Airport Cloud Coverage
+# Uma breve história antes de saber sobre esse repo
 
-Plataforma de simulação de nuvens de cinza vulcânica sobre um grid geográfico com aeroportos. O backend é dono da simulação; a UI consome a API.
+Em março de 2021, durante uma entrevista para uma vaga de emprego, recebi o desafio de criar uma plataforma de simulação de nuvens de cinza vulcânuca sobre um grid geográfico com três aeroportos. O sistema deveria sortear a localidade dos aeroportos e do vulcão e simular as cinzas se espalhando por toda a área geográfica (o `terrain` com o `gridmap`) até chegar nos aeroportos, informando em quanto tempo os aeroportos seriam afetados pelas nuvens.
+
+Na época, o desafio era usar `React` e `Node`, duas tecnologias que eu não conhecia. Passei um final de semana inteiro estudando e desenvolvendo a plataforma, caprichei na experiência que era o meu forte e entreguei. Dois dias depois recebi o e-mail com a aprovação. Foram bons anos ao lado de pessoas formidáveis. Muitas águas rolaram, projetos se encerram, tecnologias morrem na velocidade que outras nascem e então surgiu a IA. Meu primeiro contato foi com o `ChatGPT` em 2024. 
+
+Fiquei encantado, passava horas conversando sobre diversas assuntos com a IA e vi como isso seria útil para pesquisas. Bastava perguntar algo, comparar com o material disponível na internet e tirar minhas próprias conclusões. Acredite se quiser, até então eu não tinha pensado em usar o ChatGPT pra escrever código, até que veio a ideia de mandar meu código e pedir pra ele sugerir melhorias. Fiquei pasmo. 
+
+Na época o cliente estava precisando aumentar a cobertura de testes unitários de um projeto legado. Usei o ChatGPT pra me auxiliar na missão e depois de alguns meses tínhamos cumprido a meta estipulada pela empresa, adiantando em uns três meses a expectativa.
 
 ## Monorepo
 
