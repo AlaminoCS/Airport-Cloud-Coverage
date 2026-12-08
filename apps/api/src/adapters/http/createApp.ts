@@ -2,6 +2,7 @@ import express from 'express';
 import { AdvanceDayUseCase } from '../../application/advanceDayUseCase.js';
 import { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
 import { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
+import { RestartSimulationUseCase } from '../../application/restartSimulationUseCase.js';
 import { RewindDayUseCase } from '../../application/rewindDayUseCase.js';
 import { InMemorySimulationStore } from '../persistence/inMemorySimulationStore.js';
 import type { SimulationStore } from '../../application/ports/simulationStore.js';
@@ -19,6 +20,7 @@ export function createApp(deps: CreateAppDeps = {}) {
   const getSimulation = new GetSimulationUseCase(store);
   const advanceDay = new AdvanceDayUseCase(store);
   const rewindDay = new RewindDayUseCase(store);
+  const restartSimulation = new RestartSimulationUseCase(store);
 
   const app = express();
   app.use(express.json());
@@ -55,6 +57,7 @@ export function createApp(deps: CreateAppDeps = {}) {
       getSimulation,
       advanceDay,
       rewindDay,
+      restartSimulation,
     }),
   );
 
