@@ -1,5 +1,6 @@
 import express from 'express';
 import { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
+import { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
 import { InMemorySimulationStore } from '../persistence/inMemorySimulationStore.js';
 import type { SimulationStore } from '../../application/ports/simulationStore.js';
 import { errorMiddleware } from './errorMiddleware.js';
@@ -13,6 +14,7 @@ export type CreateAppDeps = {
 export function createApp(deps: CreateAppDeps = {}) {
   const store = deps.store ?? new InMemorySimulationStore();
   const createSimulation = new CreateSimulationUseCase(store);
+  const getSimulation = new GetSimulationUseCase(store);
 
   const app = express();
   app.use(express.json());
@@ -42,7 +44,10 @@ export function createApp(deps: CreateAppDeps = {}) {
     res.status(200).json({ ok: true });
   });
 
-  app.use('/api/v1/simulations', createSimulationsRouter({ createSimulation }));
+  app.use(
+    '/api/v1/simulations',
+    createSimulationsRouter({ createSimulation, getSimulation }),
+  );
 
   app.use(errorMiddleware);
   return app;
