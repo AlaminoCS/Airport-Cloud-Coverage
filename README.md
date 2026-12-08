@@ -11,71 +11,75 @@ Plataforma de simulação de nuvens de cinza vulcânica sobre um grid geográfic
 
 Requisitos: **Node.js ≥ 22**.
 
-## Como rodar (scaffold)
+## Como executar
 
 ```bash
 npm install
 ```
 
-### API (`apps/api`)
+### API + Web (desenvolvimento)
+
+Em dois terminais:
 
 ```bash
 npm run dev:api
 # GET http://localhost:3000/health → { "status": "ok" }
-```
+# API de simulação em /simulations (ou via proxy /api)
 
-Camadas hexagonais (ainda vazias): `domain/`, `application/`, `adapters/http/`, `adapters/persistence/`.
-
-### Web (`apps/web`)
-
-```bash
 npm run dev:web
-# http://localhost:5173 — shell “Airport Cloud Coverage / Em construção”
+# http://localhost:5173
 ```
 
-Em desenvolvimento, o Vite faz **proxy** de `/api` → `http://localhost:3000`. Opcionalmente use `VITE_API_BASE_URL` (ex.: vazio/`''` para relative `/api`, ou `http://localhost:3000` direto). A API libera CORS para `http://localhost:5173` (override via `WEB_ORIGIN`).
+Fluxo do operador no browser: boas-vindas → informar `N` (padrão 40) → mapa Dia 0 → avançar/voltar dias → alertas/mensagens → reiniciar.
 
-Camadas MVVM: `views/`, `viewmodels/`, `infrastructure/api/`, `ui/assets/`.
+Em desenvolvimento, o Vite faz **proxy** de `/api` → `http://localhost:3000`. Opcionalmente use `VITE_API_BASE_URL` (ex.: vazio/`''` para relative `/api`, ou URL absoluta). A API libera CORS para `http://localhost:5173` (override via `WEB_ORIGIN`).
 
-## Qualidade
+### Qualidade local
 
 ```bash
 npm run lint
-npm run typecheck   # tsc --noEmit (api) + tsc -b (web)
+npm run typecheck
 npm run test
-npm run test:coverage
-npm run test:e2e    # Playwright (sobe api+web; seed VITE_E2E)
+npm run test:coverage   # limiar ≥ 90% nas camadas enforce (ver .github/coverage-enforce)
+npm run test:e2e        # Playwright (sobe api+web; seed VITE_E2E)
+npm run build
 ```
 
-No CI (T-42), o job **E2E Playwright** do Quality Gate executa `npm run test:e2e` e, em falha, publica artifacts `playwright-report` / `test-results`.
+Hooks Husky: `pre-commit` / `pre-push` alinhados ao Quality Gate (sem bypass).
 
-Ver `docs/QUALITY_GATE.md` e `specs/constitution.md`. O CI (GitHub Actions) agrega lint, typecheck, testes, SonarCloud e política de performance no job **Quality Gate**.
+### CI (GitHub Actions)
 
-### SonarCloud (T-43)
+Workflow em `.github/workflows/ci.yml` — job **Quality Gate**: lint, typecheck, testes unitários com cobertura, E2E Playwright, SonarCloud e política de performance documentada.
 
-- Config: `sonar-project.properties` + job **SonarCloud** no workflow.
-- Secret do repositório (Settings → Secrets): `SONAR_TOKEN` — **nunca** commitado.
-- Quality Gate da conta SonarCloud deve espelhar a constituição (cobertura ≥ 90%, sem vulns blocker/critical, etc.).
-
-Loop de entrega: executar as tarefas de `specs/tasks.md` em ordem até **T-45**, uma PR por tarefa, sem pausar entre elas (regra `.cursor/rules/task-loop.mdc`).
+- Secrets: `SONAR_TOKEN` (nunca commitado).
+- Detalhes: `docs/QUALITY_GATE.md`, `sonar-project.properties`.
+- Em falha de E2E, artifacts `playwright-report` / `test-results`.
 
 ## Performance (Chrome DevTools MCP)
 
-Orçamentos agressivos em `specs/plan.md`. Medição oficial com **Chrome DevTools MCP** (não “no olho”).
+Orçamentos agressivos em `specs/plan.md` (LCP/INP/CLS por cenário). Medição oficial com **Chrome DevTools MCP**.
 
-1. Configurar MCP: `.cursor/mcp.json` (servidor `chrome-devtools`).
-2. Runbook: `docs/perf/RUNBOOK.md`.
-3. Template de relatório: `docs/perf/TEMPLATE.md` → `docs/perf/<ID>.md`.
-4. Consolidado do gate final: [`docs/perf/FINAL.md`](docs/perf/FINAL.md) (T-50).
-5. Pré-check local (não substitui o MCP):
+| Recurso | Caminho |
+|---------|---------|
+| Config MCP | `.cursor/mcp.json` (`chrome-devtools`) |
+| Runbook | `docs/perf/RUNBOOK.md` |
+| Template | `docs/perf/TEMPLATE.md` |
+| Gate final | `docs/perf/FINAL.md` |
+| Orçamentos | tabela em `specs/plan.md` |
+
+Pré-check local (não substitui o MCP):
 
 ```bash
 npm run perf:ready
 ```
+
+## Aceite da spec
+
+Checklist dos critérios de `specs/spec.md` cobertos por código + testes + perf: [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
 ## Specs
 
 - `specs/constitution.md` — regras inegociáveis
 - `specs/spec.md` — requisitos do desafio
 - `specs/plan.md` — arquitetura e contratos
-- `specs/tasks.md` — ordem de entrega (loop)
+- `specs/tasks.md` — ordem de entrega (loop até T-45)

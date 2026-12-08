@@ -591,9 +591,9 @@ Documento operacional para execução em **modo loop**: cada tarefa abaixo é um
 - **browser:** `feature`
 - **Depende de:** T-37, T-39, T-50
 - **Entregáveis**
-  - [ ] Hierarquia visual clara: mapa, dia, alertas, controles (sem inventar auth/mobile)
-  - [ ] README: como rodar api/web/testes/CI + Chrome DevTools MCP / orçamentos
-  - [ ] Checklist dos critérios de aceite da spec marcada como coberta
+  - [x] Hierarquia visual clara: mapa, dia, alertas, controles (sem inventar auth/mobile)
+  - [x] README: como rodar api/web/testes/CI + Chrome DevTools MCP / orçamentos
+  - [x] Checklist dos critérios de aceite da spec marcada como coberta
 - **Aceite:** operador percorre o fluxo completo só pelo browser após `main` atualizada.
 
 ---
