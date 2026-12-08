@@ -44,4 +44,12 @@ Criar projeto ligado a `AlaminoCS/Airport-Cloud-Coverage` e Quality Gate customi
 
 ## Bootstrap
 
-Enquanto o monorepo não tiver `apps/api` e `apps/web`, o job **Quality Gate** passa em modo scaffold (só detect + performance-policy). Assim que as apps existirem, lint/typecheck/unit/sonar passam a ser obrigatórios.
+Com `apps/api` e `apps/web` presentes (T-01+), o CI executa de verdade:
+
+```bash
+npm run lint
+npm run typecheck
+npm run test:coverage
+```
+
+(via scripts na raiz / workspaces). O modo scaffold (só detect + performance-policy) só aplicava antes das apps existirem. Cobertura ≥ 90% continua **sem** enforce até T-44 (`.github/coverage-enforce`).
