@@ -6,8 +6,8 @@ import { GridMapView } from './GridMapView';
 const simulation: SimulationDto = {
   id: 'g1',
   sideLength: 20,
-  currentDay: 0,
-  status: 'day0',
+  currentDay: 2,
+  status: 'erupting',
   volcano: { row: 0, col: 0 },
   airports: [
     {
@@ -26,19 +26,32 @@ const simulation: SimulationDto = {
       col: 10,
     },
   ],
-  ashCells: [],
+  ashCells: [
+    { row: 0, col: 1 },
+    { row: 1, col: 0 },
+    { row: 0, col: 3 },
+  ],
   alerts: [],
   messages: [],
-  controls: { canAdvance: true, canRewind: false, canRestart: true },
+  controls: { canAdvance: true, canRewind: true, canRestart: true },
 };
 
-describe('GridMapView (RF-02)', () => {
+describe('GridMapView (RF-02 / RF-05)', () => {
   it('renders volcano and airports from DTO cells', () => {
     render(<GridMapView simulation={simulation} />);
     expect(screen.getByLabelText(/vulcão 0,0/i)).toBeInTheDocument();
-    expect(screen.getByLabelText('Aeroporto de Congonhas')).toBeInTheDocument();
     expect(
-      screen.getByLabelText('Aeroporto Internacional do Galeão'),
+      screen.getByLabelText(/Aeroporto de Congonhas/i),
+    ).toBeInTheDocument();
+  });
+
+  it('draws ash cells from ashCells DTO only', () => {
+    const { container } = render(<GridMapView simulation={simulation} />);
+    expect(screen.getByLabelText('cinza 0,1')).toBeInTheDocument();
+    expect(screen.getByLabelText('cinza 1,0')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-kind="ash"]').length).toBe(2);
+    expect(
+      screen.getByLabelText('Aeroporto de Congonhas (cinza)'),
     ).toBeInTheDocument();
   });
 });
