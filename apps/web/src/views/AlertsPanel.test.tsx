@@ -46,7 +46,7 @@ describe('AlertsPanel (RF-03, RN-09)', () => {
   });
 
   it('shows outcome without daysUntil after activity ended', () => {
-    render(
+    const { container } = render(
       <AlertsPanel
         simulation={base({
           currentDay: 4,
@@ -64,6 +64,7 @@ describe('AlertsPanel (RF-03, RN-09)', () => {
     expect(screen.getByText(/Situação dos aeroportos/i)).toBeInTheDocument();
     expect(screen.getByText(/atingido durante a erupção/i)).toBeInTheDocument();
     expect(screen.getByText(/não atingido/i)).toBeInTheDocument();
-    expect(screen.queryByText(/em risco/i)).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/em risco/);
+    expect(container.textContent).not.toMatch(/daysUntil/i);
   });
 });
