@@ -37,7 +37,16 @@ Camadas MVVM (inicialmente vazias além da View): `views/`, `viewmodels/`, `infr
 
 ## Qualidade
 
+```bash
+npm run lint
+npm run typecheck   # tsc --noEmit (api) + tsc -b (web)
+npm run test
+npm run test:coverage
+```
+
 Ver `docs/QUALITY_GATE.md` e `specs/constitution.md`. O CI (GitHub Actions) agrega lint, typecheck, testes, SonarCloud e política de performance no job **Quality Gate**.
+
+Loop de entrega: executar as tarefas de `specs/tasks.md` em ordem até **T-45**, uma PR por tarefa, sem pausar entre elas (regra `.cursor/rules/task-loop.mdc`).
 
 ## Specs
 
