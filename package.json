@@ -16,6 +16,10 @@
     "lint": "npm run lint -w @airport-cloud-coverage/api && npm run lint -w @airport-cloud-coverage/web",
     "typecheck": "npm run typecheck -w @airport-cloud-coverage/api && npm run typecheck -w @airport-cloud-coverage/web",
     "test": "npm run test -w @airport-cloud-coverage/api && npm run test -w @airport-cloud-coverage/web",
-    "test:coverage": "npm run test:coverage -w @airport-cloud-coverage/api && npm run test:coverage -w @airport-cloud-coverage/web"
+    "test:coverage": "npm run test:coverage -w @airport-cloud-coverage/api && npm run test:coverage -w @airport-cloud-coverage/web",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
   }
 }
