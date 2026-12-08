@@ -1,12 +1,8 @@
-import express from 'express';
+import { createApp } from './adapters/http/createApp.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 
-const app = express();
-
-app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'ok' });
-});
+const app = createApp();
 
 app.listen(PORT, () => {
   console.log(`API listening on http://localhost:${PORT}`);
