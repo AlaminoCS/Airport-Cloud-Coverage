@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { AdvanceDayUseCase } from '../../application/advanceDayUseCase.js';
 import type { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
 import type { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
+import type { RestartSimulationUseCase } from '../../application/restartSimulationUseCase.js';
 import type { RewindDayUseCase } from '../../application/rewindDayUseCase.js';
 import { SimulationNotFoundError } from '../../application/ports/simulationStore.js';
 import { toSimulationView } from '../../application/simulationView.js';
@@ -14,6 +15,7 @@ export type SimulationsRouterDeps = {
   getSimulation: GetSimulationUseCase;
   advanceDay: AdvanceDayUseCase;
   rewindDay: RewindDayUseCase;
+  restartSimulation: RestartSimulationUseCase;
 };
 
 export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
@@ -117,6 +119,24 @@ export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
         next(
           new HttpProblemError({
             status: 409,
+            detail: err.message,
+          }),
+        );
+        return;
+      }
+      next(err);
+    }
+  });
+
+  router.post('/:id/restart', (req, res, next) => {
+    try {
+      deps.restartSimulation.execute(req.params.id);
+      res.status(204).send();
+    } catch (err) {
+      if (err instanceof SimulationNotFoundError) {
+        next(
+          new HttpProblemError({
+            status: 404,
             detail: err.message,
           }),
         );

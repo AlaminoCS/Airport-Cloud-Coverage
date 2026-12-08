@@ -132,3 +132,19 @@ describe('POST /api/v1/simulations/:id/rewind (RN-01)', () => {
     expect(response.status).toBe(409);
   });
 });
+
+describe('POST /api/v1/simulations/:id/restart (RN-03)', () => {
+  const app = createApp();
+
+  it('removes session and allows a new create', async () => {
+    const created = await request(app).post('/api/v1/simulations').send({ sideLength: 20 });
+    const id = created.body.id as string;
+    const restarted = await request(app).post(`/api/v1/simulations/${id}/restart`);
+    expect(restarted.status).toBe(204);
+    const missing = await request(app).get(`/api/v1/simulations/${id}`);
+    expect(missing.status).toBe(404);
+    const again = await request(app).post('/api/v1/simulations').send({ sideLength: 40 });
+    expect(again.status).toBe(201);
+    expect(again.body.id).not.toBe(id);
+  });
+});
