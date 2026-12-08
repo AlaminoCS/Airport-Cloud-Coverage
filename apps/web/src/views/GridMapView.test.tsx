@@ -47,11 +47,11 @@ describe('GridMapView (RF-02 / RF-05)', () => {
 
   it('draws ash cells from ashCells DTO only', () => {
     const { container } = render(<GridMapView simulation={simulation} />);
-    expect(screen.getByLabelText('cinza 0,1')).toBeInTheDocument();
-    expect(screen.getByLabelText('cinza 1,0')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-kind="ash"]').length).toBe(2);
+    expect(container.querySelector('[aria-label="cinza 0,1"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="cinza 1,0"]')).not.toBeNull();
     expect(
-      screen.getByLabelText('Aeroporto de Congonhas (cinza)'),
-    ).toBeInTheDocument();
+      container.querySelector('[aria-label="Aeroporto de Congonhas (cinza)"]'),
+    ).not.toBeNull();
   });
 });
