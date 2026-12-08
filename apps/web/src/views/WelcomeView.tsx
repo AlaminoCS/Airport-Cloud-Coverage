@@ -40,8 +40,6 @@ export function WelcomeView({
           id="sideLength"
           name="sideLength"
           type="number"
-          min={20}
-          max={400}
           step={1}
           value={sideLengthInput}
           onChange={(e) => onSideLengthChange(e.target.value)}
