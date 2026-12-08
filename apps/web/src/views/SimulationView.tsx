@@ -3,9 +3,19 @@ import { GridMapView } from './GridMapView';
 
 type SimulationViewProps = {
   simulation: SimulationDto;
+  loading?: boolean;
+  error?: string | null;
+  onAdvance?: () => void;
+  onRewind?: () => void;
 };
 
-export function SimulationView({ simulation }: SimulationViewProps) {
+export function SimulationView({
+  simulation,
+  loading = false,
+  error = null,
+  onAdvance,
+  onRewind,
+}: SimulationViewProps) {
   return (
     <main className="flex min-h-screen flex-col items-center gap-4 bg-slate-950 px-4 py-8 text-slate-100">
       <header className="text-center">
@@ -17,6 +27,32 @@ export function SimulationView({ simulation }: SimulationViewProps) {
           {simulation.sideLength}x{simulation.sideLength}
         </p>
       </header>
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={onRewind}
+          disabled={loading || !simulation.controls.canRewind}
+          className="rounded bg-slate-700 px-4 py-2 disabled:opacity-40"
+        >
+          Voltar dia
+        </button>
+        <button
+          type="button"
+          onClick={onAdvance}
+          disabled={loading || !simulation.controls.canAdvance}
+          className="rounded bg-emerald-600 px-4 py-2 disabled:opacity-40"
+        >
+          Avançar dia
+        </button>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-rose-400">
+          {error}
+        </p>
+      ) : null}
+      {loading ? <p className="text-sm text-slate-400">Atualizando…</p> : null}
+
       <GridMapView simulation={simulation} />
       <ul className="mt-2 max-w-xl text-sm text-slate-400">
         {simulation.airports.map((a) => (
