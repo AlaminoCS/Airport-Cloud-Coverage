@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import type { SimulationDto } from '../infrastructure/api';
 import {
   createWelcomeState,
   submitWelcome,
   type WelcomeState,
 } from '../viewmodels/welcomeViewModel';
+import { SimulationView } from './SimulationView';
 import { WelcomeView } from './WelcomeView';
 
 export function App() {
@@ -21,7 +21,7 @@ export function App() {
   }
 
   if (welcome.simulation) {
-    return <DayZeroPlaceholder simulation={welcome.simulation} />;
+    return <SimulationView simulation={welcome.simulation} />;
   }
 
   return (
@@ -36,22 +36,5 @@ export function App() {
         void handleSubmit();
       }}
     />
-  );
-}
-
-function DayZeroPlaceholder({ simulation }: { simulation: SimulationDto }) {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-6 text-slate-100">
-      <h1 className="text-3xl font-semibold text-emerald-300">
-        Airport Cloud Coverage
-      </h1>
-      <p className="mt-4 text-lg">
-        Dia {simulation.currentDay} · status {simulation.status} · mapa{' '}
-        {simulation.sideLength}x{simulation.sideLength}
-      </p>
-      <p className="mt-2 text-slate-400">
-        Simulação {simulation.id} pronta (mapa completo na próxima entrega).
-      </p>
-    </main>
   );
 }
