@@ -148,3 +148,31 @@ describe('POST /api/v1/simulations/:id/restart (RN-03)', () => {
     expect(again.body.id).not.toBe(id);
   });
 });
+
+describe('short eruption API edge (T-38)', () => {
+  const app = createApp();
+
+  it('activeDays=1 reaches cleared without ash covering airports', async () => {
+    const created = await request(app)
+      .post('/api/v1/simulations')
+      .send({ sideLength: 20, activeDays: 1 });
+    const id = created.body.id as string;
+
+    const day1 = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(day1.body.status).toBe('erupting');
+    expect(day1.body.ashCells).toEqual([]);
+    expect(day1.body.alerts.length).toBe(3);
+
+    const day2 = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(day2.body.status).toBe('activityEnded');
+    expect(day2.body.ashCells).toEqual([]);
+    expect(day2.body.alerts.every((a: { outcome?: string }) => a.outcome === 'notAffected' || a.outcome === 'affected')).toBe(
+      true,
+    );
+
+    const day3 = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(day3.body.status).toBe('cleared');
+    expect(day3.body.messages.join(' ')).toMatch(/voos estão novamente liberados/);
+    expect(JSON.stringify(day3.body)).not.toContain('activeDays');
+  });
+});
