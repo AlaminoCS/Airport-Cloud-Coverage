@@ -44,7 +44,10 @@ npm run lint
 npm run typecheck   # tsc --noEmit (api) + tsc -b (web)
 npm run test
 npm run test:coverage
+npm run test:e2e    # Playwright (sobe api+web; seed VITE_E2E)
 ```
+
+No CI (T-42), o job **E2E Playwright** do Quality Gate executa `npm run test:e2e` e, em falha, publica artifacts `playwright-report` / `test-results`.
 
 Ver `docs/QUALITY_GATE.md` e `specs/constitution.md`. O CI (GitHub Actions) agrega lint, typecheck, testes, SonarCloud e política de performance no job **Quality Gate**.
 
