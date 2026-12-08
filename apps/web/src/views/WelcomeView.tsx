@@ -30,7 +30,7 @@ export function WelcomeView({
           Airport Cloud Coverage
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-300">
-          Bem-vindo. Informe o lado N do mapa quadrado (N×N) para iniciar a
+          Bem-vindo. Informe o lado N do mapa quadrado (NxN) para iniciar a
           simulação de nuvens de cinza vulcânica.
         </p>
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-3">

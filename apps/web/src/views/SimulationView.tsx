@@ -32,20 +32,13 @@ export function SimulationView({
               Airport Cloud Coverage
             </h1>
           </div>
-          <div
-            className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border border-emerald-800/60 bg-slate-950/70 px-4 py-2"
+          <p
+            className="rounded-lg border border-emerald-800/60 bg-slate-950/70 px-4 py-2 text-lg text-slate-200"
             aria-live="polite"
           >
-            <span className="text-2xl font-semibold tabular-nums text-white">
-              Dia {simulation.currentDay}
-            </span>
-            <span className="text-sm text-slate-300">
-              {statusLabel(simulation.status)}
-            </span>
-            <span className="text-sm text-slate-500">
-              mapa {simulation.sideLength}×{simulation.sideLength}
-            </span>
-          </div>
+            Dia {simulation.currentDay} · {statusLabel(simulation.status)} · mapa{' '}
+            {simulation.sideLength}x{simulation.sideLength}
+          </p>
         </header>
 
         <section
