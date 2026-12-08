@@ -2,6 +2,7 @@ import express from 'express';
 import { AdvanceDayUseCase } from '../../application/advanceDayUseCase.js';
 import { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
 import { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
+import { RewindDayUseCase } from '../../application/rewindDayUseCase.js';
 import { InMemorySimulationStore } from '../persistence/inMemorySimulationStore.js';
 import type { SimulationStore } from '../../application/ports/simulationStore.js';
 import { errorMiddleware } from './errorMiddleware.js';
@@ -17,6 +18,7 @@ export function createApp(deps: CreateAppDeps = {}) {
   const createSimulation = new CreateSimulationUseCase(store);
   const getSimulation = new GetSimulationUseCase(store);
   const advanceDay = new AdvanceDayUseCase(store);
+  const rewindDay = new RewindDayUseCase(store);
 
   const app = express();
   app.use(express.json());
@@ -48,7 +50,12 @@ export function createApp(deps: CreateAppDeps = {}) {
 
   app.use(
     '/api/v1/simulations',
-    createSimulationsRouter({ createSimulation, getSimulation, advanceDay }),
+    createSimulationsRouter({
+      createSimulation,
+      getSimulation,
+      advanceDay,
+      rewindDay,
+    }),
   );
 
   app.use(errorMiddleware);
