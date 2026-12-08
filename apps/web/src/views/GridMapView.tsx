@@ -1,5 +1,6 @@
 import type { SimulationDto } from '../infrastructure/api';
 import { gridAssets } from '../ui/assets';
+import { CanvasGridMap } from './CanvasGridMap';
 import { resolveCellVisual } from './gridCellVisual';
 
 type GridMapViewProps = {
@@ -10,29 +11,25 @@ function cellKey(row: number, col: number): string {
   return `${row},${col}`;
 }
 
+const CSS_GRID_MAX = 60;
+
 /**
- * CSS-grid map for moderate N (≤ ~60). Larger N should switch to canvas later.
+ * CSS-grid for N ≤ 60; canvas for larger maps (T-39).
  * Ash comes exclusively from `simulation.ashCells` (no local expansion).
  */
 export function GridMapView({ simulation }: GridMapViewProps) {
   const { sideLength, volcano, airports, ashCells } = simulation;
+
+  if (sideLength > CSS_GRID_MAX) {
+    return <CanvasGridMap simulation={simulation} />;
+  }
+
   const airportByCell = new Map(
     airports.map((a) => [cellKey(a.row, a.col), a.name]),
   );
   const ashSet = new Set(ashCells.map((c) => cellKey(c.row, c.col)));
   const volcanoKey = cellKey(volcano.row, volcano.col);
-  const useCssGrid = sideLength <= 60;
   const cellPx = Math.max(4, Math.min(16, Math.floor(640 / sideLength)));
-
-  if (!useCssGrid) {
-    return (
-      <p className="text-amber-300">
-        Mapa {sideLength}x{sideLength} — renderização otimizada (canvas) virá
-        nos checkpoints de performance. Entidades: vulcão ({volcano.row},
-        {volcano.col}), {airports.length} aeroportos, cinzas: {ashCells.length}.
-      </p>
-    );
-  }
 
   const cells = [];
   for (let row = 0; row < sideLength; row += 1) {
