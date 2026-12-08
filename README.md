@@ -51,6 +51,12 @@ No CI (T-42), o job **E2E Playwright** do Quality Gate executa `npm run test:e2e
 
 Ver `docs/QUALITY_GATE.md` e `specs/constitution.md`. O CI (GitHub Actions) agrega lint, typecheck, testes, SonarCloud e política de performance no job **Quality Gate**.
 
+### SonarCloud (T-43)
+
+- Config: `sonar-project.properties` + job **SonarCloud** no workflow.
+- Secret do repositório (Settings → Secrets): `SONAR_TOKEN` — **nunca** commitado.
+- Quality Gate da conta SonarCloud deve espelhar a constituição (cobertura ≥ 90%, sem vulns blocker/critical, etc.).
+
 Loop de entrega: executar as tarefas de `specs/tasks.md` em ordem até **T-45**, uma PR por tarefa, sem pausar entre elas (regra `.cursor/rules/task-loop.mdc`).
 
 ## Performance (Chrome DevTools MCP)
