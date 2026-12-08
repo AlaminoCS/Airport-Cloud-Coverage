@@ -66,7 +66,8 @@ Orçamentos agressivos em `specs/plan.md`. Medição oficial com **Chrome DevToo
 1. Configurar MCP: `.cursor/mcp.json` (servidor `chrome-devtools`).
 2. Runbook: `docs/perf/RUNBOOK.md`.
 3. Template de relatório: `docs/perf/TEMPLATE.md` → `docs/perf/<ID>.md`.
-4. Pré-check local (não substitui o MCP):
+4. Consolidado do gate final: [`docs/perf/FINAL.md`](docs/perf/FINAL.md) (T-50).
+5. Pré-check local (não substitui o MCP):
 
 ```bash
 npm run perf:ready
