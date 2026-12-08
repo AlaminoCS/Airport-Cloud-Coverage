@@ -21,63 +21,93 @@ export function SimulationView({
   onRestart,
 }: SimulationViewProps) {
   return (
-    <main className="flex min-h-screen flex-col items-center gap-4 bg-slate-950 px-4 py-8 text-slate-100">
-      <header className="text-center">
-        <h1 className="text-3xl font-semibold text-emerald-300">
-          Airport Cloud Coverage
-        </h1>
-        <p className="mt-2 text-lg text-slate-300">
-          Dia {simulation.currentDay} · {statusLabel(simulation.status)} · mapa{' '}
-          {simulation.sideLength}x{simulation.sideLength}
-        </p>
-      </header>
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#0f2f24_0%,_#020617_55%)] px-4 py-6 text-slate-100 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5">
+        <header className="flex flex-col gap-3 border-b border-emerald-900/50 pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-emerald-500/80">
+              Operação
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-emerald-300">
+              Airport Cloud Coverage
+            </h1>
+          </div>
+          <p
+            className="rounded-lg border border-emerald-800/60 bg-slate-950/70 px-4 py-2 text-lg text-slate-200"
+            aria-live="polite"
+          >
+            Dia {simulation.currentDay} · {statusLabel(simulation.status)} · mapa{' '}
+            {simulation.sideLength}x{simulation.sideLength}
+          </p>
+        </header>
 
-      <div className="flex flex-wrap justify-center gap-3">
-        <button
-          type="button"
-          onClick={onRewind}
-          disabled={loading || !simulation.controls.canRewind}
-          className="rounded bg-slate-700 px-4 py-2 disabled:opacity-40"
+        <section
+          aria-label="Controles de tempo"
+          className="flex flex-wrap items-center gap-3"
         >
-          Voltar dia
-        </button>
-        <button
-          type="button"
-          onClick={onAdvance}
-          disabled={loading || !simulation.controls.canAdvance}
-          className="rounded bg-emerald-600 px-4 py-2 disabled:opacity-40"
-        >
-          Avançar dia
-        </button>
-        <button
-          type="button"
-          onClick={onRestart}
-          disabled={loading || !simulation.controls.canRestart}
-          className="rounded border border-slate-500 px-4 py-2 disabled:opacity-40"
-        >
-          Reiniciar
-        </button>
+          <button
+            type="button"
+            onClick={onRewind}
+            disabled={loading || !simulation.controls.canRewind}
+            className="rounded-md bg-slate-800 px-4 py-2 text-sm font-medium ring-1 ring-slate-600 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Voltar dia
+          </button>
+          <button
+            type="button"
+            onClick={onAdvance}
+            disabled={loading || !simulation.controls.canAdvance}
+            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-emerald-900/40 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Avançar dia
+          </button>
+          <button
+            type="button"
+            onClick={onRestart}
+            disabled={loading || !simulation.controls.canRestart}
+            className="rounded-md border border-slate-500/80 bg-transparent px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-400 hover:bg-slate-900/60 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Reiniciar
+          </button>
+          {loading ? (
+            <span className="text-sm text-slate-400">Atualizando…</span>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-rose-400">
+              {error}
+            </p>
+          ) : null}
+        </section>
+
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <section
+            aria-label="Mapa geográfico"
+            className="overflow-auto rounded-xl border border-slate-700/80 bg-slate-950/50 p-3 shadow-inner shadow-black/40"
+          >
+            <h2 className="mb-3 text-sm font-medium uppercase tracking-wide text-slate-400">
+              Mapa
+            </h2>
+            <div className="flex justify-center">
+              <GridMapView simulation={simulation} />
+            </div>
+          </section>
+
+          <aside className="flex flex-col gap-4">
+            <MessagesPanel simulation={simulation} />
+            <AlertsPanel simulation={simulation} />
+            <ul className="rounded-lg border border-slate-800 bg-slate-950/40 p-3 text-sm text-slate-400">
+              {simulation.airports.map((a) => (
+                <li key={a.name} className="py-0.5">
+                  {a.name} — ({a.row}, {a.col})
+                </li>
+              ))}
+              <li className="py-0.5">
+                Vulcão — ({simulation.volcano.row}, {simulation.volcano.col})
+              </li>
+            </ul>
+          </aside>
+        </div>
       </div>
-      {error ? (
-        <p role="alert" className="text-sm text-rose-400">
-          {error}
-        </p>
-      ) : null}
-      {loading ? <p className="text-sm text-slate-400">Atualizando…</p> : null}
-
-      <MessagesPanel simulation={simulation} />
-      <AlertsPanel simulation={simulation} />
-      <GridMapView simulation={simulation} />
-      <ul className="mt-2 max-w-xl text-sm text-slate-400">
-        {simulation.airports.map((a) => (
-          <li key={a.name}>
-            {a.name} — célula ({a.row}, {a.col})
-          </li>
-        ))}
-        <li>
-          Vulcão — célula ({simulation.volcano.row}, {simulation.volcano.col})
-        </li>
-      </ul>
     </main>
   );
 }

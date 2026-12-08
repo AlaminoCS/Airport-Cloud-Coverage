@@ -23,7 +23,7 @@ export function AlertsPanel({ simulation }: AlertsPanelProps) {
   return (
     <section
       aria-label={title}
-      className="w-full max-w-xl rounded border border-slate-700 bg-slate-900/80 p-4"
+      className="w-full rounded-lg border border-amber-900/40 bg-slate-900/80 p-4"
     >
       <h2 className="text-lg font-medium text-amber-300">{title}</h2>
       <ul className="mt-3 space-y-2 text-sm text-slate-200">
