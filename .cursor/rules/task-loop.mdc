@@ -1,0 +1,13 @@
+---
+description: Executar o loop de tasks até T-45 sem pausar para confirmação
+alwaysApply: true
+---
+
+# Loop operacional até o fim
+
+- Continuar o protocolo de `specs/tasks.md` **sem pausar** para pedir “posso seguir?”.
+- Uma tarefa = uma branch `{tipo}/{ID}` a partir de `main` atualizada → implementar só o escopo → gates locais → commit → push → PR → merge após Quality Gate verde → voltar à `main` e iniciar a **próxima** imediatamente.
+- Ordem estrita da tabela “Ordem estrita do loop” em `specs/tasks.md` (T-01… até **T-45**).
+- Não agrupar T-xx no mesmo PR.
+- Só interromper o loop se: bloqueio externo (CI/outage/secret), conflito com a constituição, ou pedido explícito do usuário para parar.
+- Ao concluir T-45, encerrar o loop e reportar cobertura dos critérios de aceite da `spec.md`.
