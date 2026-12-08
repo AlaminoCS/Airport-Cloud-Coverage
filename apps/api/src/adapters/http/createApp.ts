@@ -1,8 +1,19 @@
 import express from 'express';
+import { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
+import { InMemorySimulationStore } from '../persistence/inMemorySimulationStore.js';
+import type { SimulationStore } from '../../application/ports/simulationStore.js';
 import { errorMiddleware } from './errorMiddleware.js';
 import { HttpProblemError } from './problemDetails.js';
+import { createSimulationsRouter } from './simulationsRouter.js';
 
-export function createApp() {
+export type CreateAppDeps = {
+  store?: SimulationStore;
+};
+
+export function createApp(deps: CreateAppDeps = {}) {
+  const store = deps.store ?? new InMemorySimulationStore();
+  const createSimulation = new CreateSimulationUseCase(store);
+
   const app = express();
   app.use(express.json());
 
@@ -10,7 +21,7 @@ export function createApp() {
     res.status(200).json({ status: 'ok' });
   });
 
-  // Rota dummy de validação (T-08) — será removida/substituída pelos endpoints de domínio
+  // Rota dummy de validação (T-08) — mantida até endpoints de domínio cobrirem o contrato
   app.post('/api/v1/_validation-demo', (req, res, next) => {
     const sideLength = req.body?.sideLength;
     if (typeof sideLength !== 'number' || !Number.isInteger(sideLength)) {
@@ -30,6 +41,8 @@ export function createApp() {
     }
     res.status(200).json({ ok: true });
   });
+
+  app.use('/api/v1/simulations', createSimulationsRouter({ createSimulation }));
 
   app.use(errorMiddleware);
   return app;
