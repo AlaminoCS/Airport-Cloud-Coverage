@@ -17,7 +17,7 @@ describe('createSimulation (RF-02)', () => {
   it('creates Day 0 with id, placement and three airports', () => {
     // volcano (0,0); airports (0,3),(5,5),(10,10); then activeDays draw → 1
     const rng = seq([0, 0, 0, 3, 5, 5, 10, 10, 1]);
-    const sim = createSimulation(20, rng, 'fixed-id');
+    const sim = createSimulation(20, rng, { id: 'fixed-id' });
     expect(sim.id).toBe('fixed-id');
     expect(sim.sideLength).toBe(20);
     expect(sim.currentDay).toBe(0);
@@ -32,13 +32,13 @@ describe('createSimulation (RF-02)', () => {
     const rng = seq([
       1, 1, 1, 5, 8, 8, 15, 15, 2,
     ]);
-    const sim = createSimulation(undefined, rng, 'd40');
+    const sim = createSimulation(undefined, rng, { id: 'd40' });
     expect(sim.sideLength).toBe(40);
   });
 
   it('domain film: Day 0 → cleared with fixed RNG', () => {
     const rng = seq([0, 0, 0, 3, 5, 5, 10, 10, 2]);
-    const sim = createSimulation(20, rng, 'film');
+    const sim = createSimulation(20, rng, { id: 'film' });
     expect(sim.activeDays).toBe(2);
     while (sim.controls().canAdvance) {
       sim.advance();

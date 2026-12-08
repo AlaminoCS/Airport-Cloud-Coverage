@@ -61,3 +61,47 @@ describe('GET /api/v1/simulations/:id (T-25)', () => {
     expect(response.body.title).toBe('Não encontrado');
   });
 });
+
+describe('POST /api/v1/simulations/:id/advance (RF-05)', () => {
+  const app = createApp();
+
+  async function createLong() {
+    const created = await request(app)
+      .post('/api/v1/simulations')
+      .send({ sideLength: 20, activeDays: 5 });
+    return created.body.id as string;
+  }
+
+  it('day 0→1: erupting, no ash, alerts present', async () => {
+    const id = await createLong();
+    const response = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(response.status).toBe(200);
+    expect(response.body.currentDay).toBe(1);
+    expect(response.body.status).toBe('erupting');
+    expect(response.body.ashCells).toEqual([]);
+    expect(response.body.alerts.length).toBe(3);
+    expect(JSON.stringify(response.body)).not.toContain('activeDays');
+  });
+
+  it('day 0→2: first ashes appear', async () => {
+    const id = await createLong();
+    await request(app).post(`/api/v1/simulations/${id}/advance`);
+    const response = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(response.body.currentDay).toBe(2);
+    expect(response.body.ashCells.length).toBeGreaterThan(0);
+  });
+
+  it('returns 409 when advancing past the last day', async () => {
+    const created = await request(app)
+      .post('/api/v1/simulations')
+      .send({ sideLength: 20, activeDays: 1 });
+    const id = created.body.id as string;
+    // days 1,2,3 = max
+    await request(app).post(`/api/v1/simulations/${id}/advance`);
+    await request(app).post(`/api/v1/simulations/${id}/advance`);
+    await request(app).post(`/api/v1/simulations/${id}/advance`);
+    const blocked = await request(app).post(`/api/v1/simulations/${id}/advance`);
+    expect(blocked.status).toBe(409);
+    expect(blocked.headers['content-type']).toMatch(/application\/problem\+json/);
+  });
+});

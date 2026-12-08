@@ -1,4 +1,5 @@
 import express from 'express';
+import { AdvanceDayUseCase } from '../../application/advanceDayUseCase.js';
 import { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
 import { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
 import { InMemorySimulationStore } from '../persistence/inMemorySimulationStore.js';
@@ -15,6 +16,7 @@ export function createApp(deps: CreateAppDeps = {}) {
   const store = deps.store ?? new InMemorySimulationStore();
   const createSimulation = new CreateSimulationUseCase(store);
   const getSimulation = new GetSimulationUseCase(store);
+  const advanceDay = new AdvanceDayUseCase(store);
 
   const app = express();
   app.use(express.json());
@@ -46,7 +48,7 @@ export function createApp(deps: CreateAppDeps = {}) {
 
   app.use(
     '/api/v1/simulations',
-    createSimulationsRouter({ createSimulation, getSimulation }),
+    createSimulationsRouter({ createSimulation, getSimulation, advanceDay }),
   );
 
   app.use(errorMiddleware);
