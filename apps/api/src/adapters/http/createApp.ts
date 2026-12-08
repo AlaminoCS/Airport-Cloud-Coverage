@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express from 'express';
 import { AdvanceDayUseCase } from '../../application/advanceDayUseCase.js';
 import { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
@@ -14,6 +15,8 @@ export type CreateAppDeps = {
   store?: SimulationStore;
 };
 
+const DEFAULT_WEB_ORIGIN = 'http://localhost:5173';
+
 export function createApp(deps: CreateAppDeps = {}) {
   const store = deps.store ?? new InMemorySimulationStore();
   const createSimulation = new CreateSimulationUseCase(store);
@@ -23,6 +26,11 @@ export function createApp(deps: CreateAppDeps = {}) {
   const restartSimulation = new RestartSimulationUseCase(store);
 
   const app = express();
+  app.use(
+    cors({
+      origin: process.env.WEB_ORIGIN?.split(',') ?? [DEFAULT_WEB_ORIGIN],
+    }),
+  );
   app.use(express.json());
 
   app.get('/health', (_req, res) => {
