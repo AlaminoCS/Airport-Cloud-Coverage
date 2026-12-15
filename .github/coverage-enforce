@@ -1,2 +1,6 @@
-# Marker for CI (T-44): enforce unit coverage ≥ 90%.
+# Marker for CI (T-44): enforce unit coverage on PRs.
 # Presence of this file flips detect.enforce_coverage=true in ci.yml.
+#
+# Meta constitucional (T-51…T-60): Coverage 100% / Duplications 0% / Security A.
+# Guard do CI permanece ≥ 90% até o fim de T-57 (quando Vitest sobe para 100%).
+# Após T-57, o limiar efetivo é 100% via thresholds Vitest + este marker.
