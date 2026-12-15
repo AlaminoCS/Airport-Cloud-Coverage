@@ -26,4 +26,28 @@ describe('createApp HTTP', () => {
     });
     expect(response.body.errors?.[0]?.field).toBe('sideLength');
   });
+
+  it('validation demo accepts integer sideLength', async () => {
+    const response = await request(app)
+      .post('/api/v1/_validation-demo')
+      .send({ sideLength: 40 });
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ok: true });
+  });
+
+  it('uses WEB_ORIGIN when provided', async () => {
+    const previous = process.env.WEB_ORIGIN;
+    process.env.WEB_ORIGIN = 'http://example.test,http://other.test';
+    try {
+      const custom = createApp();
+      const response = await request(custom).get('/health');
+      expect(response.status).toBe(200);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.WEB_ORIGIN;
+      } else {
+        process.env.WEB_ORIGIN = previous;
+      }
+    }
+  });
 });

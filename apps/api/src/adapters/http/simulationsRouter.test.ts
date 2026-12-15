@@ -15,6 +15,20 @@ describe('POST /api/v1/simulations (RF-01, RN-04)', () => {
     expect(JSON.stringify(response.body)).not.toContain('activeDays');
   });
 
+  it('creates when body omits sideLength but has other fields', async () => {
+    const response = await request(app)
+      .post('/api/v1/simulations')
+      .send({ note: 'ignored' });
+    expect(response.status).toBe(201);
+    expect(response.body.sideLength).toBe(40);
+  });
+
+  it('creates with empty body (no JSON)', async () => {
+    const response = await request(app).post('/api/v1/simulations');
+    expect(response.status).toBe(201);
+    expect(response.body.sideLength).toBe(40);
+  });
+
   it('creates with explicit sideLength 20', async () => {
     const response = await request(app)
       .post('/api/v1/simulations')
@@ -146,6 +160,28 @@ describe('POST /api/v1/simulations/:id/restart (RN-03)', () => {
     const again = await request(app).post('/api/v1/simulations').send({ sideLength: 40 });
     expect(again.status).toBe(201);
     expect(again.body.id).not.toBe(id);
+  });
+
+  it('returns 404 for unknown id', async () => {
+    const response = await request(app).post('/api/v1/simulations/missing-id/restart');
+    expect(response.status).toBe(404);
+    expect(response.headers['content-type']).toMatch(/application\/problem\+json/);
+  });
+});
+
+describe('404 on advance/rewind for unknown id', () => {
+  const app = createApp();
+
+  it('advance returns 404 problem+json', async () => {
+    const response = await request(app).post('/api/v1/simulations/missing-id/advance');
+    expect(response.status).toBe(404);
+    expect(response.body.title).toBe('Não encontrado');
+  });
+
+  it('rewind returns 404 problem+json', async () => {
+    const response = await request(app).post('/api/v1/simulations/missing-id/rewind');
+    expect(response.status).toBe(404);
+    expect(response.body.title).toBe('Não encontrado');
   });
 });
 

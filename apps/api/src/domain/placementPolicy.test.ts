@@ -31,6 +31,32 @@ describe('placeEntities', () => {
     const alwaysSame: RandomIntFn = () => 0;
     expect(() => placeEntities(20, alwaysSame, 20)).toThrow(PlacementError);
   });
+
+  it('rejects non-positive sideLength', () => {
+    expect(() => placeEntities(0)).toThrow(PlacementError);
+    expect(() => placeEntities(-1)).toThrow(/positive integer/);
+    expect(() => placeEntities(1.5)).toThrow(PlacementError);
+  });
+
+  it('skips candidates too close to the volcano (manhattan < 3)', () => {
+    const placement = placeEntities(
+      20,
+      sequenceRng([
+        // volcano
+        0, 0,
+        // airport too close (manhattan 1) then valid
+        0, 1,
+        0, 3,
+        // remaining airports
+        5, 5,
+        10, 10,
+      ]),
+    );
+    expect(placement.airports).toHaveLength(3);
+    for (const airport of placement.airports) {
+      expect(airport.cell.manhattan(placement.volcano)).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
 
 function sequenceRng(values: number[]): RandomIntFn {

@@ -6,9 +6,10 @@ import {
 } from './sideLength.js';
 
 describe('parseSideLength (RN-04)', () => {
-  it('defaults to 40 when omitted', () => {
+  it('defaults to 40 when omitted or null', () => {
     expect(parseSideLength()).toBe(DEFAULT_SIDE_LENGTH);
     expect(parseSideLength(undefined)).toBe(40);
+    expect(parseSideLength(null)).toBe(40);
   });
 
   it('accepts boundaries 20 and 400 and default 40', () => {

@@ -92,4 +92,28 @@ describe('Simulation (RN-01, RN-02)', () => {
     expect(sim.activeDays).toBe(4);
     expect(sim.maxDay).toBe(6);
   });
+
+  it('rejects activeDays < 1 and currentDay out of bounds', () => {
+    expect(() =>
+      Simulation.create({
+        id: 'bad',
+        sideLength: 20,
+        currentDay: 0,
+        activeDays: 0,
+        volcano: Cell.create(0, 0),
+        airports,
+      }),
+    ).toThrow(/activeDays/);
+
+    expect(() =>
+      Simulation.create({
+        id: 'bad-day',
+        sideLength: 20,
+        currentDay: 10,
+        activeDays: 1,
+        volcano: Cell.create(0, 0),
+        airports,
+      }),
+    ).toThrow(/currentDay/);
+  });
 });

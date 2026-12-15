@@ -8,7 +8,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts', 'src/main.ts'],
       // Floor 90% até T-57; meta constitucional 100% (Sonar Security A / coverage 100%).
+      // main.ts é entrypoint fino (só chama startServer); coberto via server.ts.
       thresholds: {
         lines: 90,
         statements: 90,
