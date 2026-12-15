@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import { simulationFixture } from '../test/simulationFixture';
 import { GridMapView } from './GridMapView';
+
+afterEach(() => {
+  cleanup();
+});
 
 const large = simulationFixture({
   id: 'big',
@@ -19,13 +23,29 @@ const large = simulationFixture({
 });
 
 describe('CanvasGridMap via GridMapView (T-39)', () => {
-  it('uses canvas for N=200', () => {
+  it('uses canvas for N=200 and paints ash cells', () => {
     HTMLCanvasElement.prototype.getContext = (() =>
       ({
         fillRect: () => undefined,
         fillStyle: '',
       })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
+    render(
+      <GridMapView
+        simulation={{
+          ...large,
+          ashCells: [{ row: 2, col: 2 }],
+        }}
+      />,
+    );
+    expect(
+      screen.getByLabelText(/Mapa canvas 200 por 200/i),
+    ).toBeInTheDocument();
+  });
+
+  it('no-ops when canvas context is unavailable', () => {
+    HTMLCanvasElement.prototype.getContext = (() =>
+      null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
     render(<GridMapView simulation={large} />);
     expect(
       screen.getByLabelText(/Mapa canvas 200 por 200/i),

@@ -64,6 +64,29 @@ describe('simulationControlsViewModel', () => {
     expect(next.error).toMatch(/avançar/i);
   });
 
+  it('rewinds successfully via API', async () => {
+    const rewind = vi.fn().mockResolvedValue(
+      sim({
+        currentDay: 0,
+        controls: { canAdvance: true, canRewind: false, canRestart: true },
+      }),
+    );
+    const next = await rewindSimulation(
+      {
+        simulation: sim({
+          currentDay: 1,
+          controls: { canAdvance: true, canRewind: true, canRestart: true },
+        }),
+        loading: false,
+        error: null,
+      },
+      rewind,
+    );
+    expect(rewind).toHaveBeenCalledWith('s1');
+    expect(next.simulation.currentDay).toBe(0);
+    expect(next.error).toBeNull();
+  });
+
   it('maps rewind API failure', async () => {
     const { ApiError } = await import('../infrastructure/api');
     const rewind = vi.fn().mockRejectedValue(
@@ -86,6 +109,20 @@ describe('simulationControlsViewModel', () => {
       rewind,
     );
     expect(next.error).toMatch(/Dia 0/);
+
+    const rewindGeneric = vi.fn().mockRejectedValue(new Error('network'));
+    const generic = await rewindSimulation(
+      {
+        simulation: sim({
+          currentDay: 1,
+          controls: { canAdvance: true, canRewind: true, canRestart: true },
+        }),
+        loading: false,
+        error: null,
+      },
+      rewindGeneric,
+    );
+    expect(generic.error).toMatch(/Falha ao voltar/);
   });
 
   it('maps advance generic failure and restart failures', async () => {
@@ -95,6 +132,21 @@ describe('simulationControlsViewModel', () => {
       advance,
     );
     expect(advanced.error).toMatch(/Falha ao avançar/);
+
+    const { ApiError } = await import('../infrastructure/api');
+    const advanceApi = vi.fn().mockRejectedValue(
+      new ApiError({
+        type: 't',
+        title: 'Conflito',
+        status: 409,
+        detail: 'Não é permitido avançar além do fim.',
+      }),
+    );
+    const advancedApi = await advanceSimulation(
+      { simulation: sim(), loading: false, error: null },
+      advanceApi,
+    );
+    expect(advancedApi.error).toMatch(/avançar além/);
 
     const blockedRestart = await restartSimulation({
       simulation: sim({
@@ -112,5 +164,19 @@ describe('simulationControlsViewModel', () => {
     );
     expect(failed.ok).toBe(false);
     expect(failed.error).toMatch(/reiniciar/i);
+
+    const restartApi = vi.fn().mockRejectedValue(
+      new ApiError({
+        type: 't',
+        title: 'Erro',
+        status: 500,
+        detail: 'Falha ao reiniciar a simulação (API).',
+      }),
+    );
+    const failedApi = await restartSimulation(
+      { simulation: sim(), loading: false, error: null },
+      restartApi,
+    );
+    expect(failedApi.error).toMatch(/reiniciar a simulação \(API\)/);
   });
 });

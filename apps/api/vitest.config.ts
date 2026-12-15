@@ -10,13 +10,12 @@ export default defineConfig({
       reportsDirectory: './coverage',
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.test.ts', 'src/main.ts'],
-      // Floor 90% até T-57; meta constitucional 100% (Sonar Security A / coverage 100%).
       // main.ts é entrypoint fino (só chama startServer); coberto via server.ts.
       thresholds: {
-        lines: 90,
-        statements: 90,
-        functions: 90,
-        branches: 85,
+        lines: 100,
+        statements: 100,
+        functions: 100,
+        branches: 100,
       },
     },
   },
