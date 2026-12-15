@@ -21,9 +21,9 @@ export function CanvasGridMap({ simulation }: CanvasGridMapProps) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    // Ref is attached before useEffect; keep a soft exit for environments without 2d.
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
 
     const size = Math.min(640, Math.max(320, sideLength * 2));
     canvas.width = size;

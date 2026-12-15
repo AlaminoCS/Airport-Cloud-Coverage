@@ -28,11 +28,10 @@ export function App() {
     setWelcome(next);
   }
 
-  async function handleAdvance() {
-    if (!welcome.simulation) return;
+  async function handleAdvance(simulation: SimulationDto) {
     setSimLoading(true);
     const next = await advanceSimulation({
-      simulation: welcome.simulation,
+      simulation,
       loading: true,
       error: null,
     });
@@ -41,11 +40,10 @@ export function App() {
     setSimLoading(false);
   }
 
-  async function handleRewind() {
-    if (!welcome.simulation) return;
+  async function handleRewind(simulation: SimulationDto) {
     setSimLoading(true);
     const next = await rewindSimulation({
-      simulation: welcome.simulation,
+      simulation,
       loading: true,
       error: null,
     });
@@ -54,11 +52,10 @@ export function App() {
     setSimLoading(false);
   }
 
-  async function handleRestart() {
-    if (!welcome.simulation) return;
+  async function handleRestart(simulation: SimulationDto) {
     setSimLoading(true);
     const result = await restartSimulation({
-      simulation: welcome.simulation,
+      simulation,
       loading: true,
       error: null,
     });
@@ -72,19 +69,20 @@ export function App() {
   }
 
   if (welcome.simulation) {
+    const simulation = welcome.simulation;
     return (
       <SimulationView
-        simulation={welcome.simulation as SimulationDto}
+        simulation={simulation}
         loading={simLoading}
         error={simError}
         onAdvance={() => {
-          void handleAdvance();
+          void handleAdvance(simulation);
         }}
         onRewind={() => {
-          void handleRewind();
+          void handleRewind(simulation);
         }}
         onRestart={() => {
-          void handleRestart();
+          void handleRestart(simulation);
         }}
       />
     );

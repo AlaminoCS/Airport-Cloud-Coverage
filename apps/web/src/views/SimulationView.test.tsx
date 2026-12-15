@@ -63,4 +63,31 @@ describe('SimulationView', () => {
       screen.getByText(/O vulcão entrou em erupção/i),
     ).toBeInTheDocument();
   });
+
+  it('shows loading, error and status labels for later phases', () => {
+    const { rerender } = render(
+      <SimulationView
+        simulation={{ ...simulation, status: 'activityEnded', currentDay: 4 }}
+        loading
+        error="Falha temporária"
+      />,
+    );
+    expect(screen.getByText(/Atualizando/i)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/Falha temporária/);
+    expect(screen.getByText(/Atividade encerrada/i)).toBeInTheDocument();
+
+    rerender(
+      <SimulationView
+        simulation={{ ...simulation, status: 'cleared', currentDay: 5 }}
+      />,
+    );
+    expect(screen.getByText(/Céus limpos/i)).toBeInTheDocument();
+
+    rerender(
+      <SimulationView
+        simulation={{ ...simulation, status: 'unknown' as never }}
+      />,
+    );
+    expect(screen.getByText(/unknown/i)).toBeInTheDocument();
+  });
 });

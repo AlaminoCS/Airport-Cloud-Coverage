@@ -54,4 +54,16 @@ describe('welcomeViewModel (RF-01)', () => {
     expect(next.simulation?.id).toBe('1');
     expect(next.error).toBeNull();
   });
+
+  it('passes E2E activeDays seed and maps generic failures', async () => {
+    vi.stubEnv('VITE_E2E', 'true');
+    const create = vi.fn().mockResolvedValue(sample);
+    await submitWelcome(createWelcomeState(), create);
+    expect(create).toHaveBeenCalledWith(40, { activeDays: 5 });
+
+    const failing = vi.fn().mockRejectedValue(new Error('network'));
+    const next = await submitWelcome(createWelcomeState(), failing);
+    expect(next.error).toMatch(/Não foi possível criar/);
+    vi.unstubAllEnvs();
+  });
 });

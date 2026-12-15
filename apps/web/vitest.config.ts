@@ -14,18 +14,18 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
-      // Gate ≥90% on logic layers até T-57 (depois: include src/** + thresholds 100%).
-      // Thin React views: E2E (T-40/T-41) + unitários dedicados em T-57 para Sonar 100%.
-      include: [
-        'src/infrastructure/**/*.{ts,tsx}',
-        'src/viewmodels/**/*.{ts,tsx}',
-        'src/ui/**/*.{ts,tsx}',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/**/*.d.ts',
+        'src/main.tsx',
       ],
       thresholds: {
-        lines: 90,
-        statements: 90,
-        functions: 90,
-        branches: 70,
+        lines: 100,
+        statements: 100,
+        functions: 100,
+        branches: 100,
       },
     },
   },

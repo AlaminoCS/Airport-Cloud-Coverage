@@ -23,7 +23,7 @@ describe('problemDetails parser (T-30)', () => {
     ).toBe('Informe um número inteiro válido para o lado do mapa.');
   });
 
-  it('falls back to detail then title', () => {
+  it('falls back to detail then title then default', () => {
     expect(
       messageFromProblem({
         type: 't',
@@ -32,6 +32,22 @@ describe('problemDetails parser (T-30)', () => {
         detail: 'Simulação não encontrada: x',
       }),
     ).toBe('Simulação não encontrada: x');
+    expect(
+      messageFromProblem({
+        type: 't',
+        title: 'Erro genérico',
+        status: 500,
+        detail: '',
+      }),
+    ).toBe('Erro genérico');
+    expect(
+      messageFromProblem({
+        type: 't',
+        title: '',
+        status: 500,
+        detail: '',
+      }),
+    ).toMatch(/comunicar com a API/);
   });
 
   it('ApiError exposes status and message', () => {
