@@ -18,11 +18,12 @@
 ### CICD
 - GitHub Actions
 - Husky
-- Deve passar nos testes unitários no mínimo 90% de cobertura
+- Deve passar nos testes unitários com **100%** de cobertura (lines, statements, functions e branches no enforce Vitest)
 - Deve passar nos testes E2E
 - Deve passar nos testes de Lint
 - Deve passar nos testes de tipagem
 - SonarCloud deve analisar dívida técnica, code smells, vulnerabilidades de segurança e duplicação de código
+- No SonarCloud (overall): **Security Rating A** (sem vulnerabilidades que derrubem a nota), cobertura **100%**, densidade de linhas duplicadas **0%**
 - Deve passar nos gates de performance definidos no plano (verificação via Chrome DevTools MCP nos checkpoints obrigatórios)
 
 ## Arquitetura
