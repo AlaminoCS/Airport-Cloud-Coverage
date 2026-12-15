@@ -8,6 +8,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
+      // Floor 90% até T-57; meta constitucional 100% (Sonar Security A / coverage 100%).
       thresholds: {
         lines: 90,
         statements: 90,

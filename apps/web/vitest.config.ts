@@ -14,8 +14,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
-      // Gate ≥90% on logic layers (MVVM: infrastructure + viewmodels + assets).
-      // Thin React views are covered by E2E (T-40/T-41).
+      // Gate ≥90% on logic layers até T-57 (depois: include src/** + thresholds 100%).
+      // Thin React views: E2E (T-40/T-41) + unitários dedicados em T-57 para Sonar 100%.
       include: [
         'src/infrastructure/**/*.{ts,tsx}',
         'src/viewmodels/**/*.{ts,tsx}',

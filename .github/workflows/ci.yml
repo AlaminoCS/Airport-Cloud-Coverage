@@ -42,7 +42,8 @@ jobs:
           else
             echo "has_e2e=false" >> "$GITHUB_OUTPUT"
           fi
-          # Enforce 90% only when marker from T-44 exists (or env always after scaffolding)
+          # Enforce coverage when marker from T-44 exists.
+          # Floor permanece 90% até T-57; meta constitucional é 100% (Sonar / Vitest pós T-57).
           if [ -f .github/coverage-enforce ]; then
             echo "enforce_coverage=true" >> "$GITHUB_OUTPUT"
           else
@@ -91,13 +92,13 @@ jobs:
       - run: npm ci
       - name: Unit tests with coverage
         run: npm run test:coverage
-      - name: Enforce coverage ? 90%
+      - name: Enforce coverage floor (90% até T-57; meta 100%)
         if: needs.detect.outputs.enforce_coverage == 'true'
         shell: bash
         run: |
-          echo "Coverage threshold ? 90% is enforced (constitution / T-44)."
+          echo "Coverage floor ≥ 90% enforced (T-44); meta constitucional 100% ativa no Vitest ao fim de T-57."
           # Prefer package scripts / vitest thresholds already failing the previous step.
-          # Extra guard: fail if coverage-summary exists and lines.pct < 90
+          # Extra guard: fail if coverage-summary exists and lines.pct < 90 (floor pré-T-57).
           SUMMARY=""
           for f in coverage/coverage-summary.json apps/api/coverage/coverage-summary.json apps/web/coverage/coverage-summary.json; do
             if [ -f "$f" ]; then SUMMARY="$f"; break; fi
@@ -108,7 +109,7 @@ jobs:
               const pct=s.total?.lines?.pct ?? s.total?.statements?.pct;
               if (typeof pct !== 'number') { console.error('Could not read coverage pct'); process.exit(1); }
               console.log('Lines/statements coverage:', pct);
-              if (pct < 90) { console.error('Coverage below 90%'); process.exit(1); }
+              if (pct < 90) { console.error('Coverage below 90% floor'); process.exit(1); }
             "
           else
             echo "No coverage-summary.json found; relying on vitest thresholds from test:coverage."
@@ -262,7 +263,7 @@ jobs:
             echo "Ruleset already requires this Quality Gate job on PRs to main."
           fi
           if [ "$fail" -ne 0 ]; then
-            echo "Quality Gate FAILED (constitution: lint, typecheck, unit?90%, e2e, SonarCloud, perf policy)."
+            echo "Quality Gate FAILED (constitution: lint, typecheck, unit coverage, e2e, SonarCloud, perf policy)."
             exit 1
           fi
           echo "Quality Gate PASSED."
