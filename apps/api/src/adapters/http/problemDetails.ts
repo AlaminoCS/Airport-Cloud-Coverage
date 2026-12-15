@@ -1,15 +1,9 @@
-export type ProblemFieldError = {
-  field: string;
-  message: string;
-};
+import type {
+  ProblemDetails,
+  ProblemFieldError,
+} from '@airport-cloud-coverage/contracts';
 
-export type ProblemDetails = {
-  type: string;
-  title: string;
-  status: number;
-  detail: string;
-  errors?: ProblemFieldError[];
-};
+export type { ProblemDetails, ProblemFieldError };
 
 const PROBLEM_BASE = 'https://airport-cloud-coverage/problems';
 

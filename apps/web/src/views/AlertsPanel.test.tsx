@@ -1,23 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { SimulationDto } from '../infrastructure/api';
+import { simulationFixture } from '../test/simulationFixture';
 import { AlertsPanel } from './AlertsPanel';
 
-function base(overrides: Partial<SimulationDto> = {}): SimulationDto {
-  return {
-    id: 'a1',
-    sideLength: 20,
-    currentDay: 0,
-    status: 'day0',
-    volcano: { row: 0, col: 0 },
-    airports: [],
-    ashCells: [],
-    alerts: [],
-    messages: [],
-    controls: { canAdvance: true, canRewind: false, canRestart: true },
-    ...overrides,
-  };
-}
+const base = simulationFixture;
 
 describe('AlertsPanel (RF-03, RN-09)', () => {
   it('hides panel on day 0', () => {

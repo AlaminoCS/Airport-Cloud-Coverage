@@ -1,24 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SimulationDto } from '../infrastructure/api';
 import { ApiError } from '../infrastructure/api';
+import { simulationFixture } from '../test/simulationFixture';
 import {
   createWelcomeState,
   submitWelcome,
   validateSideLengthInput,
 } from './welcomeViewModel';
 
-const sample: SimulationDto = {
+const sample = simulationFixture({
   id: '1',
-  sideLength: 40,
-  currentDay: 0,
-  status: 'day0',
   volcano: { row: 1, col: 1 },
-  airports: [],
-  ashCells: [],
-  alerts: [],
-  messages: [],
-  controls: { canAdvance: true, canRewind: false, canRestart: true },
-};
+});
 
 describe('welcomeViewModel (RF-01)', () => {
   it('validates side length bounds', () => {

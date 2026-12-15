@@ -1,23 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { SimulationDto } from '../infrastructure/api';
+import { simulationFixture } from '../test/simulationFixture';
 import { MessagesPanel } from './MessagesPanel';
 
-function sim(overrides: Partial<SimulationDto> = {}): SimulationDto {
-  return {
-    id: 'm1',
-    sideLength: 20,
-    currentDay: 0,
-    status: 'day0',
-    volcano: { row: 0, col: 0 },
-    airports: [],
-    ashCells: [],
-    alerts: [],
-    messages: [],
-    controls: { canAdvance: true, canRewind: false, canRestart: true },
-    ...overrides,
-  };
-}
+const sim = simulationFixture;
 
 describe('MessagesPanel (RF-06, RF-07)', () => {
   it('renders nothing on day 0 empty messages', () => {
