@@ -718,6 +718,111 @@ Execute **nesta ordem** (topo → base). Não pule dependências.
 | 48 | T-44 | `chore/T-44` | none |
 | 49 | T-50 | `perf/T-50` | **feature** |
 | 50 | T-45 | `chore/T-45` | **feature** |
+| 51 | T-51 | `chore/T-51` | none |
+| 52 | T-52 | `chore/T-52` | none |
+| 53 | T-53 | `chore/T-53` | none |
+| 54 | T-54 | `fix/T-54` | none |
+| 55 | T-55 | `refactor/T-55` | none |
+| 56 | T-56 | `test/T-56` | none |
+| 57 | T-57 | `test/T-57` | none |
+| 58 | T-58 | `chore/T-58` | none |
+| 59 | T-59 | `chore/T-59` | none |
+| 60 | T-60 | `chore/T-60` | none |
+
+---
+
+## Fase 7 — Sonar remediação (Security A / 100% / 0%)
+
+Protocolo idêntico à seção “Protocolo do loop”: uma tarefa = um PR; após merge, iniciar a próxima imediatamente. **Não** pausar para confirmação. Encerrar só com `docs/SONAR_ACCEPTANCE.md` verde.
+
+### T-51 — Constituição e docs (meta 100%/0%/A)
+- **Tipo / branch:** `chore/T-51`
+- **Commit:** `chore(docs): eleva metas Sonar e cobertura na constituição T-51`
+- **browser:** `none`
+- **Depende de:** T-45
+- **Objetivo:** Commit separado de governança: cobertura unitária **100%**; Security rating **A**; densidade de linhas duplicadas **0%**.
+- **Entregáveis**
+  - [ ] `specs/constitution.md` (CICD / Qualidade)
+  - [ ] Espelhar em `specs/plan.md` e `docs/QUALITY_GATE.md`
+  - [ ] Comentários em `sonar-project.properties`
+- **Não fazer:** mudar código de produto.
+- **Aceite:** docs alinhados à meta; sem alteração de apps.
+
+### T-52 — Docs CI / marker (Vitest 100% só no fim de T-57)
+- **Tipo / branch:** `chore/T-52`
+- **Commit:** `chore(T-52): alinhar docs CI à meta Sonar 100%/0%/A`
+- **browser:** `none`
+- **Depende de:** T-51
+- **Objetivo:** Documentar meta no CI/marker; **manter** floor Vitest ≥ 90% até T-57.
+- **Entregáveis**
+  - [ ] `.github/coverage-enforce` + comentários em `ci.yml`
+  - [ ] Comentários nos `vitest.config.ts` (thresholds ainda 90%)
+- **Aceite:** pipeline continua verde com limiar 90%; docs apontam transição para 100% em T-57.
+
+### T-53 — Regra de loop + pilha T-51…T-60
+- **Tipo / branch:** `chore/T-53`
+- **Commit:** `chore(T-53): estende loop operacional até T-60 Sonar`
+- **browser:** `none`
+- **Depende de:** T-52
+- **Objetivo:** Append desta fase em `specs/tasks.md` e atualizar `.cursor/rules/task-loop.mdc` até **T-60**.
+- **Aceite:** regra e tabela de ordem apontam T-51…T-60; encerramento via `docs/SONAR_ACCEPTANCE.md`.
+
+### T-54 — Security A (`simulationApi`)
+- **Tipo / branch:** `fix/T-54`
+- **Commit:** `fix(web): sanitiza simulationApi contra CSRF/traversal T-54`
+- **browser:** `none`
+- **Depende de:** T-53
+- **Objetivo:** Eliminar as 2 issues de segurança no cliente HTTP (paths fixos, UUID, encode, URL allowlist).
+- **Aceite:** testes cobrem id malicioso e URL segura; Sonar deixa de reportar as vulns (ou Security **A** após reanálise).
+
+### T-55 — Duplicação → 0% (`packages/contracts`)
+- **Tipo / branch:** `refactor/T-55`
+- **Commit:** `refactor(contracts): extrai DTOs compartilhados e remove duplicação T-55`
+- **browser:** `none`
+- **Depende de:** T-54
+- **Objetivo:** Workspace `@airport-cloud-coverage/contracts` com `ProblemDetails` / DTO de simulação; API e web consomem; fixtures DRY.
+- **Não fazer:** mover regra de negócio para o frontend (RF-08).
+- **Aceite:** `Duplicated Lines (%)` overall **0.0%** no Sonar (ou caminho claro após análise).
+
+### T-56 — Cobertura API → 100%
+- **Tipo / branch:** `test/T-56`
+- **Commit:** `test(api): fecha cobertura unitária em 100% T-56`
+- **browser:** `none`
+- **Depende de:** T-55
+- **Objetivo:** Cobrir `rng`, ramo 500 de `errorMiddleware`, bootstrap `main` / `createServer`, ramos LCOV faltantes.
+- **Aceite:** LCOV API lines/statements/functions/branches **100%**.
+
+### T-57 — Cobertura Web → 100% + thresholds Vitest
+- **Tipo / branch:** `test/T-57`
+- **Commit:** `test(web): cobertura 100% e thresholds Vitest 100% T-57`
+- **browser:** `none`
+- **Depende de:** T-56
+- **Objetivo:** Incluir `views/` no coverage; testes de views/`simulationApi`; **ativar** thresholds Vitest **100%** (api + web).
+- **Aceite:** LCOV web 100%; `npm run test:coverage` na raiz verde com limiar 100%.
+
+### T-58 — Quality Gate SonarCloud (UI) — humano
+- **Tipo / branch:** `chore/T-58`
+- **Commit:** `chore(docs): runbook Quality Gate Sonar 100%/0%/A T-58`
+- **browser:** `none`
+- **Depende de:** T-57
+- **Objetivo:** Documentar runbook; **humano** configura QG customizado na UI Sonar (Coverage ≥ 100%, Dup = 0%, Security = A).
+- **Aceite:** checklist em `docs/QUALITY_GATE.md` com evidência (screenshot/link) após configuração humana.
+
+### T-59 — Reanálise e verificação do painel
+- **Tipo / branch:** `chore/T-59`
+- **Commit:** `chore(T-59): verifica painel Sonar Security A / 100% / 0%`
+- **browser:** `none`
+- **Depende de:** T-58
+- **Objetivo:** Garantir scan na `main`; comparar painel. Se falhar métrica → tarefa corretiva (`fix/T-59a` / `test/T-59b`) no mesmo loop.
+- **Aceite:** painel overall Security **A**, Coverage **100%**, Duplications **0%**.
+
+### T-60 — Aceite Sonar
+- **Tipo / branch:** `chore/T-60`
+- **Commit:** `chore(docs): registra aceite Sonar Security A cobertura 100% T-60`
+- **browser:** `none`
+- **Depende de:** T-59
+- **Objetivo:** Criar `docs/SONAR_ACCEPTANCE.md`; atualizar README se necessário; **encerrar o loop**.
+- **Aceite:** checklist preenchido; loop encerrado.
 
 ---
 
@@ -745,8 +850,9 @@ Execute **nesta ordem** (topo → base). Não pule dependências.
 | RN-09 | T-18, T-23, T-36 |
 | RN-10 | T-15 |
 | RN-11 | T-46..T-50 |
-| Constituição CI/qualidade | T-04..T-09, T-40..T-44 |
+| Constituição CI/qualidade | T-04..T-09, T-40..T-44, T-51..T-60 |
 | Arquitetura hexagonal/MVVM | T-02, T-03, T-11..T-30 |
+| Sonar Security A / cov 100% / dup 0% | T-51..T-60 |
 
 ---
 
@@ -760,4 +866,4 @@ Execute **nesta ordem** (topo → base). Não pule dependências.
 6. **Toda** `browser:feature` (após T-46) = gate inline DevTools MCP no mesmo PR. `perf/T-47`…`T-50` = checkpoints profundos (não dispensam o inline).
 7. Usar **Chrome DevTools MCP** de verdade (não “passar no olho”). Sem relatório pass/fail, a tarefa não fecha.
 8. Orçamentos agressivos do plano (LCP ≤ 1.5 s em N=40, INP ≤ 100 ms, etc.). Na borda, repetir 3 traces; só então propor afrouxar o plano com evidência.
-9. Ao terminar T-45, o loop encerra: critérios de aceite da `spec.md` (incl. RF-09) devem estar cobertos por código + testes + evidências de perf.
+9. Após T-45, o loop **continua** na Fase 7 (T-51…T-60). Encerrar **somente** com painel Sonar overall Security **A**, Coverage **100%**, Duplications **0%**, Vitest 100%, e `docs/SONAR_ACCEPTANCE.md` preenchido.
