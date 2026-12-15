@@ -8,9 +8,9 @@ Alinhado a `specs/constitution.md`, `specs/plan.md` e `specs/tasks.md`.
 |------|--------|--------------|
 | Lint | constituição | quando `apps/*` existir |
 | Typecheck | constituição | quando `apps/*` existir |
-| Unitários + cobertura ≥ 90% | constituição / T-44 | apps + arquivo `.github/coverage-enforce` |
+| Unitários + cobertura **100%** | constituição / T-44 + T-57 | apps + arquivo `.github/coverage-enforce` (thresholds Vitest 100% após T-57) |
 | E2E Playwright | constituição / T-40+ | quando script `test:e2e` existir na raiz |
-| SonarCloud (dívida, smells, vulns, duplicação) | constituição / T-43 | apps + secret `SONAR_TOKEN` |
+| SonarCloud (dívida, smells, vulns, duplicação; Security **A**; coverage **100%**; dup **0%**) | constituição / T-43 + T-51…T-60 | apps + secret `SONAR_TOKEN` |
 | Performance (Core Web Vitals) | RF-09 / RN-11 | **fora do CI**: Chrome DevTools MCP nos PRs `browser:feature` / `perf/*` (`docs/perf/`) |
 
 ## Proteção da `main`
@@ -35,11 +35,11 @@ Opcional / org:
 
 Criar projeto ligado a `AlaminoCS/Airport-Cloud-Coverage` e Quality Gate customizado com, no mínimo:
 
-1. Coverage ≥ **90%**
-2. New/overall **Vulnerabilities** = 0 (blocker/critical)
+1. Coverage overall ≥ **100%**
+2. **Security Rating** = **A** (0 vulnerabilidades que derrubem a nota; New/overall vulns = 0)
 3. **Reliability** rating ≥ A (ou 0 bugs blocker)
-4. **Security Hotspots** revisados / rating aceitável
-5. **Duplicated Lines (%)** ≤ 3% (ajustar se necessário com evidência)
+4. **Security Hotspots** revisados / rating **A**
+5. **Duplicated Lines (%)** = **0%**
 6. Fail o Quality Gate → falha o job SonarCloud → falha o agregador **Quality Gate**
 
 ## Bootstrap
@@ -52,4 +52,4 @@ npm run typecheck
 npm run test:coverage
 ```
 
-(via scripts na raiz / workspaces). O modo scaffold (só detect + performance-policy) só aplicava antes das apps existirem. Cobertura ≥ 90% continua **sem** enforce até T-44 (`.github/coverage-enforce`).
+(via scripts na raiz / workspaces). O modo scaffold (só detect + performance-policy) só aplicava antes das apps existirem. Cobertura **100%** no Vitest é ativada no fim de T-57; até lá o marker `.github/coverage-enforce` e os thresholds históricos (≥ 90%) permanecem, alinhados à remediação Sonar.

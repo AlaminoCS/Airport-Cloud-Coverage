@@ -103,7 +103,7 @@ Monorepo: `apps/api` + `apps/web` com npm workspaces, scripts na raiz e CI unifi
 
 ### Qualidade e CI (constituição)
 
-- Unitários (Vitest) em **toda** regra de domínio; cobertura ≥ 90% **enforce no CI a partir do gate dedicado** (não falhar o monorepo inteiro só com placeholder da fundação).
+- Unitários (Vitest) em **toda** regra de domínio; cobertura **100%** **enforce no CI** (limiar elevado pela constituição; remediação Sonar T-51…T-60).
 - Integração: cada endpoint `/api/v1/...` com ao menos um teste.
 - E2E (Playwright): fluxo feliz + borda (N inválido, reinício, avanço até dissipação).
 - Lint + typecheck + SonarCloud no pipeline GitHub Actions; Husky no pre-commit/pre-push local.
@@ -291,7 +291,7 @@ Volta um dia. **400** se request inválido; **409** se `currentDay === 0` (trans
 | Posicionamento aleatório lento ou impossível | Timeout na criação | N≥20 + min dist 3 factível; limite de tentativas + erro controlado |
 | Vazamento de `activeDays` | Quebra RN-09 | Serialização + teste que response **nunca** contém a chave |
 | Drift regra na UI | Duplicação de lógica | UI só exibe DTO; zero cálculo de expansão no frontend |
-| Cobertura 90% cedo demais | Pipeline vermelho na fundação | Configurar cobertura em T-06; **enforce** só no gate T-44 |
+| Cobertura 100% / Sonar Security A / 0% duplicação | Pipeline ou Quality Gate vermelho | Remediação T-51…T-60; enforce Vitest 100% só após fechar gaps (T-57) |
 | E2E até dissipação flaky | CI vermelho | Seed de `activeDays` só em test + N controlado |
 
 ---
@@ -306,6 +306,6 @@ Entregar fatias verticais testáveis, não “backend completo depois UI”.
 4. **UI mínima** — boas-vindas (`N`), mapa Dia 0, controles avançar/voltar/reiniciar ligados à API + **checkpoint perf N=40**.
 5. **Alertas, nuvens e estados finais** + checkpoint perf com cinzas.
 6. **Canvas/virtualização N alto** + checkpoint perf N=200.
-7. **E2E + CI gate** — Playwright; Sonar; cobertura ≥ 90%; gate perf final; polish.
+7. **E2E + CI gate** — Playwright; Sonar; cobertura **100%**; Security **A**; duplicação **0%**; gate perf final; polish.
 
 Cada incremento fecha em PR alinhado às convenções da constituição.
