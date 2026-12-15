@@ -8,7 +8,7 @@ Alinhado a `specs/constitution.md`, `specs/plan.md` e `specs/tasks.md`.
 |------|--------|--------------|
 | Lint | constituição | quando `apps/*` existir |
 | Typecheck | constituição | quando `apps/*` existir |
-| Unitários + cobertura **100%** | constituição / T-44 + T-57 | apps + arquivo `.github/coverage-enforce` (thresholds Vitest 100% após T-57) |
+| Unitários + cobertura **100%** | constituição / T-44 + T-57 | apps + arquivo `.github/coverage-enforce` (thresholds Vitest **100%**) |
 | E2E Playwright | constituição / T-40+ | quando script `test:e2e` existir na raiz |
 | SonarCloud (dívida, smells, vulns, duplicação; Security **A**; coverage **100%**; dup **0%**) | constituição / T-43 + T-51…T-60 | apps + secret `SONAR_TOKEN` |
 | Performance (Core Web Vitals) | RF-09 / RN-11 | **fora do CI**: Chrome DevTools MCP nos PRs `browser:feature` / `perf/*` (`docs/perf/`) |
@@ -33,14 +33,41 @@ Opcional / org:
 
 ## SonarCloud Quality Gate (UI)
 
-Criar projeto ligado a `AlaminoCS/Airport-Cloud-Coverage` e Quality Gate customizado com, no mínimo:
+Projeto: [`AlaminoCS_Airport-Cloud-Coverage`](https://sonarcloud.io/project/overview?id=AlaminoCS_Airport-Cloud-Coverage)  
+Org: [`alaminocs`](https://sonarcloud.io/organizations/alaminocs)
 
-1. Coverage overall ≥ **100%**
-2. **Security Rating** = **A** (0 vulnerabilidades que derrubem a nota; New/overall vulns = 0)
-3. **Reliability** rating ≥ A (ou 0 bugs blocker)
-4. **Security Hotspots** revisados / rating **A**
-5. **Duplicated Lines (%)** = **0%**
-6. Fail o Quality Gate → falha o job SonarCloud → falha o agregador **Quality Gate**
+### Runbook — Quality Gate customizado `Airport ACC Constitution`
+
+1. Abrir [Quality Gates da org](https://sonarcloud.io/organizations/alaminocs/quality_gates).
+2. Criar (ou abrir) o gate **`Airport ACC Constitution`**:  
+   [abrir gate](https://sonarcloud.io/organizations/alaminocs/quality_gates/show/87942c2a-a81e-448e-97bf-a8d5d92528c1).
+3. Condições alvo (espelho da constituição):
+
+| Escopo | Métrica | Operador | Valor |
+|--------|---------|----------|-------|
+| Overall | Coverage | is less than | **100** (falha se &lt; 100%) |
+| Overall | Duplicated Lines (%) | is greater than | **0** |
+| Overall | Security Rating | worse than | **A** |
+| New Code | Coverage | is less than | **100** |
+| New Code | Duplicated Lines (%) | is greater than | **0** |
+| New Code | Security / Reliability / Maintainability Rating | worse than | **A** |
+| New Code | Security Hotspots Reviewed | is less than | **100** |
+
+4. Associar o gate ao projeto **Airport Cloud Coverage** (Project → Quality Gate) **ou** definir como default da org.
+5. Confirmar: próximo scan com gate falhando derruba o job SonarCloud → agregador **Quality Gate** no CI.
+
+### Checklist T-58 (evidência)
+
+- [x] Gate **Airport ACC Constitution** criado na org `alaminocs`
+- [x] Condições Overall: Coverage ≥ 100%, Duplicated Lines = 0%, Security Rating = A
+- [x] Condições New Code: Coverage ≥ 100%, Duplicated Lines = 0%, ratings A, hotspots 100%
+- [x] Link do gate: https://sonarcloud.io/organizations/alaminocs/quality_gates/show/87942c2a-a81e-448e-97bf-a8d5d92528c1
+- [ ] **Associar ao projeto / Set as default** — bloqueado no plano Free da org (`associateProjects` / `setAsDefault` indisponíveis; UI: *“Your current plan does not allow you to use this feature”*). **Ação humana:** upgrade do plano SonarCloud (ou equivalente) e então:
+  1. Quality Gates → `Airport ACC Constitution` → **Set as Default**, **ou**
+  2. Projeto → Administration / Quality Gate → selecionar `Airport ACC Constitution`
+- [ ] Após associação: próximo scan na `main` deve avaliar o gate customizado (não só “Sonar way”)
+
+Até o upgrade, o CI continua com o gate **Sonar way** no projeto; as metas 100%/0%/A permanecem enforce local/CI via Vitest + constituição, e o painel overall é verificado em T-59/T-60.
 
 ## Bootstrap
 
@@ -52,4 +79,4 @@ npm run typecheck
 npm run test:coverage
 ```
 
-(via scripts na raiz / workspaces). O modo scaffold (só detect + performance-policy) só aplicava antes das apps existirem. Cobertura **100%** no Vitest é ativada no fim de T-57; até lá o marker `.github/coverage-enforce` e os thresholds históricos (≥ 90%) permanecem, alinhados à remediação Sonar.
+(via scripts na raiz / workspaces). Cobertura **100%** no Vitest está ativa desde T-57 (marker `.github/coverage-enforce` + thresholds api/web).
