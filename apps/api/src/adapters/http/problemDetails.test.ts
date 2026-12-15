@@ -26,6 +26,24 @@ describe('buildProblemDetails', () => {
     expect(problem.title).toBe('Conflito de estado');
     expect(problem.status).toBe(409);
   });
+
+  it('falls back to Erro when status is outside the title map', () => {
+    const problem = buildProblemDetails({
+      status: 418 as 400,
+      detail: 'teapot',
+    });
+    expect(problem.title).toBe('Erro');
+    expect(problem.status).toBe(418);
+  });
+
+  it('honors explicit title override', () => {
+    const problem = buildProblemDetails({
+      status: 404,
+      detail: 'z',
+      title: 'Título custom',
+    });
+    expect(problem.title).toBe('Título custom');
+  });
 });
 
 describe('HttpProblemError', () => {
