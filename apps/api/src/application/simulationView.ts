@@ -1,23 +1,7 @@
-import type { Alert } from '../domain/alertForecast.js';
+import type { SimulationView } from '@airport-cloud-coverage/contracts';
 import type { Simulation } from '../domain/simulation.js';
-import type { SimulationStatus } from '../domain/simulationStatus.js';
 
-export type SimulationView = {
-  id: string;
-  sideLength: number;
-  currentDay: number;
-  status: SimulationStatus;
-  volcano: { row: number; col: number };
-  airports: Array<{ name: string; row: number; col: number }>;
-  ashCells: Array<{ row: number; col: number }>;
-  alerts: Alert[];
-  messages: string[];
-  controls: {
-    canAdvance: boolean;
-    canRewind: boolean;
-    canRestart: boolean;
-  };
-};
+export type { SimulationView };
 
 /**
  * Public DTO — must never include activeDays (RF-08, RN-09).

@@ -1,14 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { SimulationDto } from '../infrastructure/api';
+import { simulationFixture } from '../test/simulationFixture';
 import { SimulationView } from './SimulationView';
 
-const simulation: SimulationDto = {
+const simulation = simulationFixture({
   id: 'sv1',
   sideLength: 20,
-  currentDay: 0,
-  status: 'day0',
-  volcano: { row: 0, col: 0 },
   airports: [
     { name: 'Aeroporto de Congonhas', row: 0, col: 3 },
     {
@@ -18,11 +15,7 @@ const simulation: SimulationDto = {
     },
     { name: 'Aeroporto Internacional do Galeão', row: 10, col: 10 },
   ],
-  ashCells: [],
-  alerts: [],
-  messages: [],
-  controls: { canAdvance: true, canRewind: false, canRestart: true },
-};
+});
 
 describe('SimulationView', () => {
   it('disables rewind on day 0 and wires controls', () => {

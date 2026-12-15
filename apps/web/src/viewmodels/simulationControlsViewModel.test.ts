@@ -1,26 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SimulationDto } from '../infrastructure/api';
+import { simulationFixture } from '../test/simulationFixture';
 import {
   advanceSimulation,
   restartSimulation,
   rewindSimulation,
 } from './simulationControlsViewModel';
 
-function sim(overrides: Partial<SimulationDto> = {}): SimulationDto {
-  return {
-    id: 's1',
-    sideLength: 20,
-    currentDay: 0,
-    status: 'day0',
-    volcano: { row: 0, col: 0 },
-    airports: [],
-    ashCells: [],
-    alerts: [],
-    messages: [],
-    controls: { canAdvance: true, canRewind: false, canRestart: true },
-    ...overrides,
-  };
-}
+const DEFAULT_ID = 's1';
+const sim = (overrides = {}) =>
+  simulationFixture({ id: DEFAULT_ID, ...overrides });
 
 describe('simulationControlsViewModel', () => {
   it('blocks rewind on day 0 without calling API', async () => {

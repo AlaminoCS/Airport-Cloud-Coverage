@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { simulationFixture } from '../../test/simulationFixture';
 import { ApiError } from './problemDetails';
 import {
   assertSafeSimulationId,
@@ -7,19 +8,7 @@ import {
 } from './simulationApi';
 
 const SAMPLE_ID = '550e8400-e29b-41d4-a716-446655440000';
-
-const sample = {
-  id: SAMPLE_ID,
-  sideLength: 40,
-  currentDay: 0,
-  status: 'day0',
-  volcano: { row: 0, col: 0 },
-  airports: [],
-  ashCells: [],
-  alerts: [],
-  messages: [],
-  controls: { canAdvance: true, canRewind: false, canRestart: true },
-};
+const sample = simulationFixture({ id: SAMPLE_ID });
 
 describe('assertSafeSimulationId', () => {
   it('accepts UUID v4', () => {
