@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './problemDetails';
-import { simulationApi } from './simulationApi';
+import {
+  assertSafeSimulationId,
+  resolveApiUrl,
+  simulationApi,
+} from './simulationApi';
+
+const SAMPLE_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 const sample = {
-  id: '1',
+  id: SAMPLE_ID,
   sideLength: 40,
   currentDay: 0,
   status: 'day0',
@@ -15,9 +21,51 @@ const sample = {
   controls: { canAdvance: true, canRewind: false, canRestart: true },
 };
 
+describe('assertSafeSimulationId', () => {
+  it('accepts UUID v4', () => {
+    expect(assertSafeSimulationId(SAMPLE_ID)).toBe(SAMPLE_ID);
+  });
+
+  it.each([
+    '../etc/passwd',
+    'abc/../x',
+    'id?q=1',
+    'id#frag',
+    'not-a-uuid',
+    '',
+    '550e8400-e29b-41d4-a716-446655440000/../admin',
+  ])('rejects malicious or invalid id %s', (id) => {
+    expect(() => assertSafeSimulationId(id)).toThrow(ApiError);
+  });
+});
+
+describe('resolveApiUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('returns relative path when base URL is empty (same-origin)', () => {
+    vi.stubEnv('VITE_API_BASE_URL', '');
+    expect(resolveApiUrl('/api/v1/simulations')).toBe('/api/v1/simulations');
+  });
+
+  it('builds URL from allowlisted http(s) origin only', () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.com/ignored/path');
+    expect(resolveApiUrl('/api/v1/simulations')).toBe(
+      'https://api.example.com/api/v1/simulations',
+    );
+  });
+
+  it('rejects non-http schemes', () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'javascript:alert(1)');
+    expect(() => resolveApiUrl('/api/v1/simulations')).toThrow(ApiError);
+  });
+});
+
 describe('simulationApi', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('create posts JSON and returns DTO', async () => {
@@ -31,14 +79,14 @@ describe('simulationApi', () => {
       }),
     );
     const result = await simulationApi.create(40);
-    expect(result.id).toBe('1');
+    expect(result.id).toBe(SAMPLE_ID);
     expect(fetch).toHaveBeenCalledWith(
       '/api/v1/simulations',
       expect.objectContaining({ method: 'POST' }),
     );
   });
 
-  it('get/advance/rewind call the right paths', async () => {
+  it('get/advance/rewind encode UUID in fixed paths', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       status: 200,
       ok: true,
@@ -46,21 +94,29 @@ describe('simulationApi', () => {
       json: async () => sample,
     });
     vi.stubGlobal('fetch', fetchMock);
-    await simulationApi.get('abc');
-    await simulationApi.advance('abc');
-    await simulationApi.rewind('abc');
+    await simulationApi.get(SAMPLE_ID);
+    await simulationApi.advance(SAMPLE_ID);
+    await simulationApi.rewind(SAMPLE_ID);
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/simulations/abc',
+      `/api/v1/simulations/${SAMPLE_ID}`,
       expect.any(Object),
     );
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/simulations/abc/advance',
+      `/api/v1/simulations/${SAMPLE_ID}/advance`,
       expect.objectContaining({ method: 'POST' }),
     );
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/v1/simulations/abc/rewind',
+      `/api/v1/simulations/${SAMPLE_ID}/rewind`,
       expect.objectContaining({ method: 'POST' }),
     );
+  });
+
+  it('rejects traversal ids before fetch', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(simulationApi.get('../admin')).rejects.toBeInstanceOf(ApiError);
+    await expect(simulationApi.advance('x?y=1')).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('restart returns on 204', async () => {
@@ -72,7 +128,7 @@ describe('simulationApi', () => {
         headers: { get: () => null },
       }),
     );
-    await expect(simulationApi.restart('x')).resolves.toBeUndefined();
+    await expect(simulationApi.restart(SAMPLE_ID)).resolves.toBeUndefined();
   });
 
   it('maps problem+json to ApiError', async () => {
@@ -91,5 +147,23 @@ describe('simulationApi', () => {
       }),
     );
     await expect(simulationApi.create(19)).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('uses allowlisted absolute URL when VITE_API_BASE_URL is set', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.com');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        status: 200,
+        ok: true,
+        headers: { get: () => 'application/json' },
+        json: async () => sample,
+      }),
+    );
+    await simulationApi.get(SAMPLE_ID);
+    expect(fetch).toHaveBeenCalledWith(
+      `https://api.example.com/api/v1/simulations/${SAMPLE_ID}`,
+      expect.any(Object),
+    );
   });
 });
