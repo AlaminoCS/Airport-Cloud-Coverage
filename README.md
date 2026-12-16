@@ -70,9 +70,9 @@ Pedi pra retomar os trabalhos e *voilà*, desta vez o agente rodou em loop exata
 
 Agora era a hora de ver os resultados.
 
-## Relatório final
+## Relatório após T-45 (checkpoint)
 
-Abri o repositório no **GitHub** e o painel no **SonarCloud** para ver o que o *loop* deixou pra trás. Os números do GitHub batiam com a ideia de uma tarefa por *branch* e um *PR* por vez:
+Abri o repositório no **GitHub** e o painel no **SonarCloud** para ver o que o *loop* até a **T-45** deixou pra trás. Os números do GitHub batiam com a ideia de uma tarefa por *branch* e um *PR* por vez:
 
 ```mermaid
 xychart-beta
@@ -161,7 +161,26 @@ flowchart TB
   F --> M["Medium - API Traversal"]
 ```
 
-Ou seja: o *loop* entregava o projeto de ponta a ponta, com *pipeline*, *PRs* e histórico limpos o bastante para contar a história. O Sonar, no entanto, ainda apontava dívida real de cobertura e de segurança. O *harness* não escondia o vermelho; ele só mostrava onde o cavalo ainda precisava de arreio.
+Ou seja: o *loop* até a T-45 entregava o projeto de ponta a ponta, com *pipeline*, *PRs* e histórico limpos o bastante para contar a história. O Sonar, no entanto, ainda apontava dívida real de cobertura e de segurança. O *harness* não escondia o vermelho; ele só mostrava onde o cavalo ainda precisava de arreio.
+
+## Remediação Sonar (T-51…T-60)
+
+O harness subiu a meta (constituição / Vitest / docs) para Security **A**, cobertura **100%** e duplicação **0%**, e o *loop* fechou a dívida: sanitização do `simulationApi`, package `contracts`, cobertura API/web e DRY no router. Aceite formal em [`docs/SONAR_ACCEPTANCE.md`](docs/SONAR_ACCEPTANCE.md).
+
+| Métrica (overall, `main`) | Antes (pós T-45) | Depois (T-60) |
+|---------------------------|------------------|---------------|
+| Security Rating | **C** | **A** |
+| Coverage | **75,4%** | **100%** |
+| Duplicated Lines | **2,4%** | **0%** |
+| Vitest thresholds | 90% | **100%** |
+
+```mermaid
+xychart-beta
+  title "Sonar overall apos remediacao (%)"
+  x-axis ["Coverage", "Duplication"]
+  y-axis "%" 0 --> 100
+  bar [100, 0]
+```
 
 ---
 
@@ -232,5 +251,5 @@ npm run perf:ready
 
 O checklist dos critérios de aceite de `specs/spec.md`, amarrado a código, testes e evidências de perf, está em [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md). As leis do projeto continuam onde começaram: `specs/constitution.md`, `specs/plan.md`, `specs/spec.md` e `specs/tasks.md`.
 
-Este repositório não pretende ser a última palavra sobre agentes de **IA**. É um laboratório: um cavalo com arreio, um *loop* até a **T-45**, e um monorepo que ainda mostra onde o vermelho do Sonar pede mão humana. Se servir de pá ou picareta pra alguém na corrida do ouro, já valeu o experimento.
+Este repositório não pretende ser a última palavra sobre agentes de **IA**. É um laboratório: um cavalo com arreio, um *loop* até a **T-60**, e um monorepo cujo painel Sonar overall fechou em Security **A**, cobertura **100%** e duplicação **0%**. Se servir de pá ou picareta pra alguém na corrida do ouro, já valeu o experimento.
 
