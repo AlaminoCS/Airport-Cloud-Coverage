@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import type { AdvanceDayUseCase } from '../../application/advanceDayUseCase.js';
 import type { CreateSimulationUseCase } from '../../application/createSimulationUseCase.js';
 import type { GetSimulationUseCase } from '../../application/getSimulationUseCase.js';
@@ -17,6 +17,50 @@ export type SimulationsRouterDeps = {
   rewindDay: RewindDayUseCase;
   restartSimulation: RestartSimulationUseCase;
 };
+
+function mapNotFound(err: unknown, next: NextFunction): boolean {
+  if (!(err instanceof SimulationNotFoundError)) {
+    return false;
+  }
+  next(
+    new HttpProblemError({
+      status: 404,
+      detail: err.message,
+    }),
+  );
+  return true;
+}
+
+function mapMutationError(err: unknown, next: NextFunction): void {
+  if (mapNotFound(err, next)) {
+    return;
+  }
+  if (err instanceof SimulationError) {
+    next(
+      new HttpProblemError({
+        status: 409,
+        detail: err.message,
+      }),
+    );
+    return;
+  }
+  next(err);
+}
+
+function runMutation(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+  execute: (id: string) => ReturnType<AdvanceDayUseCase['execute']>,
+): void {
+  try {
+    const id = String(req.params.id);
+    const simulation = execute(id);
+    res.status(200).json(toSimulationView(simulation));
+  } catch (err) {
+    mapMutationError(err, next);
+  }
+}
 
 export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
   const router = Router();
@@ -61,13 +105,7 @@ export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
       const simulation = deps.getSimulation.execute(req.params.id);
       res.status(200).json(toSimulationView(simulation));
     } catch (err) {
-      if (err instanceof SimulationNotFoundError) {
-        next(
-          new HttpProblemError({
-            status: 404,
-            detail: err.message,
-          }),
-        );
+      if (mapNotFound(err, next)) {
         return;
       }
       next(err);
@@ -75,57 +113,11 @@ export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
   });
 
   router.post('/:id/advance', (req, res, next) => {
-    try {
-      const simulation = deps.advanceDay.execute(req.params.id);
-      res.status(200).json(toSimulationView(simulation));
-    } catch (err) {
-      if (err instanceof SimulationNotFoundError) {
-        next(
-          new HttpProblemError({
-            status: 404,
-            detail: err.message,
-          }),
-        );
-        return;
-      }
-      if (err instanceof SimulationError) {
-        next(
-          new HttpProblemError({
-            status: 409,
-            detail: err.message,
-          }),
-        );
-        return;
-      }
-      next(err);
-    }
+    runMutation(req, res, next, (id) => deps.advanceDay.execute(id));
   });
 
   router.post('/:id/rewind', (req, res, next) => {
-    try {
-      const simulation = deps.rewindDay.execute(req.params.id);
-      res.status(200).json(toSimulationView(simulation));
-    } catch (err) {
-      if (err instanceof SimulationNotFoundError) {
-        next(
-          new HttpProblemError({
-            status: 404,
-            detail: err.message,
-          }),
-        );
-        return;
-      }
-      if (err instanceof SimulationError) {
-        next(
-          new HttpProblemError({
-            status: 409,
-            detail: err.message,
-          }),
-        );
-        return;
-      }
-      next(err);
-    }
+    runMutation(req, res, next, (id) => deps.rewindDay.execute(id));
   });
 
   router.post('/:id/restart', (req, res, next) => {
@@ -133,13 +125,7 @@ export function createSimulationsRouter(deps: SimulationsRouterDeps): Router {
       deps.restartSimulation.execute(req.params.id);
       res.status(204).send();
     } catch (err) {
-      if (err instanceof SimulationNotFoundError) {
-        next(
-          new HttpProblemError({
-            status: 404,
-            detail: err.message,
-          }),
-        );
+      if (mapNotFound(err, next)) {
         return;
       }
       next(err);
